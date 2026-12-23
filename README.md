@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# VakilforYou — All Problem One Solution
 
-## Getting Started
+Production-ready legal services & consultation booking platform built with **Next.js 16 (App Router + TypeScript)**, **Tailwind CSS**, **Supabase (PostgreSQL, Auth, Storage, RLS)**, and **Razorpay Checkout + Webhook Verification**.
 
-First, run the development server:
+## Environment Variables
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Copy `.env.example` to `.env.local` and configure the following variables:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+SUPABASE_SERVICE_ROLE_KEY=your-supabase-service-role-key
+
+NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_xxxxxxxxxxxxxx
+RAZORPAY_KEY_SECRET=your_razorpay_key_secret
+RAZORPAY_WEBHOOK_SECRET=your_razorpay_webhook_secret
+
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+BOOKING_TOKEN_SECRET=replace-with-a-long-random-32-char-secret
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database Setup (Supabase)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Run the SQL files in `supabase/migrations/` in order in the Supabase SQL Editor:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. `supabase/migrations/001_initial_schema.sql` — Creates all 10 tables (`profiles`, `service_categories`, `services`, `lawyers`, `bookings`, `payments`, `enquiries`, `testimonials`, `faqs`, `website_settings`), constraints, indexes, and auth triggers.
+2. `supabase/migrations/002_rls_policies.sql` — Enables Row Level Security on all tables, prevents role self-escalation, protects confidential customer bookings/payments/enquiries, and provisions public-read/admin-write storage buckets (`service-images`, `lawyer-images`, `site-assets`).
+3. `supabase/migrations/003_seed_data.sql` — Seeds initial website settings, starter categories/services, and general FAQs.
+4. `supabase/migrations/004_extend_schema_and_categories.sql` — Extends `service_categories` (type, common issues, assistance info, image, SEO metadata), `services` (nullable consultation pricing), `faqs` (`category_id`), `bookings` (`country`), and creates the `category-images` storage bucket.
+5. `supabase/migrations/005_seed_categories.sql` — Idempotently seeds all 18 main practice categories + 7 specialist categories.
+6. `supabase/migrations/006_seed_subcategories_and_faqs.sql` — Idempotently seeds subcategories across all categories plus general and category-level FAQs (no fake lawyers, payments, customers, or testimonials).
 
-## Learn More
+## Creating the First Admin User
 
-To learn more about Next.js, take a look at the following resources:
+1. Sign up via `/login` (or create a user in Supabase Authentication).
+2. Run this SQL in Supabase SQL Editor to grant admin access:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```sql
+UPDATE public.profiles
+SET role = 'admin'
+WHERE email = 'your-admin@example.com';
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+3. Sign in at `/admin/login` to access `/admin`.
 
-## Deploy on Vercel
+## Razorpay Webhook Setup
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Configure a Razorpay Webhook pointing to:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+https://your-domain.com/api/webhooks/razorpay
+```
+
+Subscribe to events: `payment.captured`, `order.paid`, `payment.failed`, `refund.processed`, and set the matching `RAZORPAY_WEBHOOK_SECRET`.
+
+## Development & Production Commands
+
+```bash
+npm install
+npm run dev
+npm run build
+npm run start
+```
