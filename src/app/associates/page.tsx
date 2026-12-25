@@ -59,7 +59,7 @@ export default async function AssociatesPage() {
                   href="/enquiry"
                   className="rounded-xl border border-[#092B50] px-6 py-3 text-sm font-bold text-[#092B50] transition hover:bg-[#F7FAFF]"
                 >
-                  Looking for an Advocate?
+                  Find a Lawyer
                 </Link>
               </div>
             </div>

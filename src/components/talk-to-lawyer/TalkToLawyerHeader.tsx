@@ -21,8 +21,16 @@ export function TalkToLawyerHeader({
   settings,
   isLoggedIn,
 }: TalkToLawyerHeaderProps) {
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
+
+  const loginRoleOptions = [
+    { label: t.nav.loginAsClient, href: "/login?role=client" },
+    { label: t.nav.loginAsAdvocate, href: "/login?role=advocate" },
+    { label: t.nav.loginAsJuniorAdvocate, href: "/login?role=junior_advocate" },
+    { label: t.nav.loginAsLawStudent, href: "/login?role=law_student" },
+  ];
 
   return (
     <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 shadow-sm backdrop-blur-md">
@@ -128,15 +136,34 @@ export function TalkToLawyerHeader({
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#092B50] px-4 py-2 text-xs font-bold text-[#092B50] transition hover:bg-[#092B50] hover:text-white"
             >
               <User className="h-3.5 w-3.5" />
-              My Account
+              {t.nav.myAccount}
             </Link>
           ) : (
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#092B50] px-4 py-2 text-xs font-bold text-[#092B50] transition hover:bg-[#092B50] hover:text-white"
-            >
-              Login
-            </Link>
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setLoginOpen((v) => !v)}
+                aria-expanded={loginOpen}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#092B50] px-4 py-2 text-xs font-bold text-[#092B50] transition hover:bg-[#092B50] hover:text-white"
+              >
+                {t.nav.login}
+                <ChevronDown className="h-3.5 w-3.5" />
+              </button>
+              {loginOpen && (
+                <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border border-neutral-200 bg-white p-2 shadow-xl">
+                  {loginRoleOptions.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setLoginOpen(false)}
+                      className="block rounded-xl px-3 py-2 text-xs font-semibold text-[#092B50] transition hover:bg-[#F7FAFF] hover:text-[#d9a01c]"
+                    >
+                      {item.label}
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
           )}
         </div>
 
@@ -198,13 +225,31 @@ export function TalkToLawyerHeader({
             >
               Language Selection
             </Link>
-            <Link
-              href={isLoggedIn ? "/account" : "/login"}
-              onClick={() => setMobileOpen(false)}
-              className="rounded-xl bg-[#092B50] px-4 py-3 text-center text-white"
-            >
-              {isLoggedIn ? "My Account" : "Login"}
-            </Link>
+            {isLoggedIn ? (
+              <Link
+                href="/account"
+                onClick={() => setMobileOpen(false)}
+                className="rounded-xl bg-[#092B50] px-4 py-3 text-center text-white"
+              >
+                {t.nav.myAccount}
+              </Link>
+            ) : (
+              <div className="space-y-1.5 rounded-xl border border-neutral-200 bg-[#F7FAFF] p-3">
+                <p className="text-xs font-bold uppercase tracking-wider text-[#092B50]">
+                  {t.nav.login}
+                </p>
+                {loginRoleOptions.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setMobileOpen(false)}
+                    className="block rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#092B50] shadow-xs hover:text-[#d9a01c]"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            )}
           </nav>
         </div>
       )}

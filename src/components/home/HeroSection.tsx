@@ -353,7 +353,7 @@ export function HeroSection({
                   </li>
                   <li className="flex items-center gap-2">
                     <Lock className="h-3.5 w-3.5 shrink-0 text-[#092B50]" />
-                    Strictly confidential legal guidance
+                    Strictly confidential Site Blueprint &amp; support
                   </li>
                 </ul>
               </div>

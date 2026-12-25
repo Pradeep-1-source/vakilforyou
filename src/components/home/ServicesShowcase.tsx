@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Clock, Search, Scale } from "lucide-react";
 import { ServiceIllustration } from "@/components/ui/ServiceIllustration";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { Service, ServiceCategory } from "@/types/database";
 
 interface ServicesShowcaseProps {
@@ -20,6 +21,7 @@ export function ServicesShowcase({
   configured,
   showAllServices = false,
 }: ServicesShowcaseProps) {
+  const { t } = useLanguage();
   const [search, setSearch] = useState("");
   const [selectedCategoryId, setSelectedCategoryId] = useState<string>("all");
 
@@ -66,14 +68,13 @@ export function ServicesShowcase({
         <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
             <span className="text-xs font-bold uppercase tracking-widest text-[#d9a01c]">
-              Comprehensive Legal Coverage
+              {t.sections.servicesBadge}
             </span>
             <h2 className="mt-2 font-serif text-3xl font-bold text-[#092B50] sm:text-4xl">
-              Popular Legal Services
+              {t.sections.servicesTitle}
             </h2>
             <p className="mt-2 max-w-2xl text-sm text-neutral-600 sm:text-base">
-              Choose a legal category below to explore common legal problems,
-              available lawyers, and consultation options.
+              {t.sections.servicesSubtitle}
             </p>
           </div>
 
@@ -83,7 +84,7 @@ export function ServicesShowcase({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search legal services..."
+              placeholder={t.sections.servicesSearchPlaceholder}
               aria-label="Search legal services"
               className="w-full rounded-xl border border-[#CBD5E1] bg-white py-2.5 pl-10 pr-4 text-sm text-[#050505] placeholder-neutral-400 focus:border-[#092B50] focus:outline-none"
             />

@@ -254,7 +254,7 @@ export default async function ServiceDetailPage(props: {
                     Book a Confidential Session
                   </p>
                   <p className="mt-1 text-xs text-neutral-400">
-                    Connect online with experienced legal guidance for {service.title}.
+                    Connect online through our Site Blueprint for {service.title}.
                   </p>
 
                   <div className="mt-4 space-y-2.5 border-t border-white/10 pt-4 text-xs text-neutral-300">
@@ -264,7 +264,7 @@ export default async function ServiceDetailPage(props: {
                     </div>
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="h-4 w-4 text-[#F5BD36]" />
-                      <span>Confidential consultation with legal guidance</span>
+                      <span>Confidential consultation &amp; Site Blueprint</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Sparkles className="h-4 w-4 text-[#F5BD36]" />

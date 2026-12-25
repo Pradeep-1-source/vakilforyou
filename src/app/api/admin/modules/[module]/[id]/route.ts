@@ -15,6 +15,8 @@ const ALLOWED_MODULES = new Set([
   "legal_opinion_requests",
   "work_from_home_applications",
   "important_links",
+  "founder_profiles",
+  "disclaimers",
 ]);
 
 export async function PATCH(

@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import { Loader2, Save } from "lucide-react";
+import { CheckCircle2, Loader2, Save, XCircle } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
-import type { Booking, BookingStatus, Lawyer } from "@/types/database";
+import { PrivateFileLinkButton } from "@/components/admin/PrivateFileLinkButton";
+import type { Booking, BookingStatus, Lawyer, PaymentStatus } from "@/types/database";
 
 const BOOKING_STATUSES: BookingStatus[] = [
   "Pending Payment",
@@ -14,6 +15,15 @@ const BOOKING_STATUSES: BookingStatus[] = [
   "Cancelled",
 ];
 
+const PAYMENT_STATUSES: PaymentStatus[] = [
+  "Pending",
+  "Payment Pending Verification",
+  "Successful",
+  "Failed",
+  "Refunded",
+  "Rejected",
+];
+
 export function BookingsTab() {
   const { showToast } = useToast();
   const [bookings, setBookings] = useState<Booking[]>([]);
@@ -21,6 +31,8 @@ export function BookingsTab() {
   const [loading, setLoading] = useState(true);
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const [statusDraft, setStatusDraft] = useState<BookingStatus>("Confirmed");
+  const [paymentStatusDraft, setPaymentStatusDraft] =
+    useState<PaymentStatus>("Pending");
   const [lawyerDraft, setLawyerDraft] = useState<string>("");
   const [notesDraft, setNotesDraft] = useState<string>("");
   const [saving, setSaving] = useState(false);
@@ -60,29 +72,32 @@ export function BookingsTab() {
   function openInspector(b: Booking) {
     setSelectedBooking(b);
     setStatusDraft(b.booking_status);
+    setPaymentStatusDraft(b.payment_status);
     setLawyerDraft(b.lawyer_id ?? "");
     setNotesDraft(b.admin_notes ?? "");
   }
 
-  async function handleSaveUpdate(e: React.FormEvent) {
-    e.preventDefault();
-    if (!selectedBooking) return;
+  async function submitBookingPatch(
+    bookingId: string,
+    payload: {
+      booking_status: BookingStatus;
+      payment_status: PaymentStatus;
+      lawyer_id: string | null;
+      admin_notes: string | null;
+    }
+  ) {
     setSaving(true);
     try {
-      const res = await fetch(`/api/admin/bookings/${selectedBooking.id}`, {
+      const res = await fetch(`/api/admin/bookings/${bookingId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          booking_status: statusDraft,
-          lawyer_id: lawyerDraft || null,
-          admin_notes: notesDraft || null,
-        }),
+        body: JSON.stringify(payload),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || "Update failed");
       showToast({
-        title: "Booking Updated",
-        description: `${selectedBooking.booking_code} saved.`,
+        title: "Booking & Payment Updated",
+        description: `${selectedBooking?.booking_code || ""} saved.`,
         type: "success",
       });
       setSelectedBooking(null);
@@ -96,6 +111,17 @@ export function BookingsTab() {
     } finally {
       setSaving(false);
     }
+  }
+
+  async function handleSaveUpdate(e: React.FormEvent) {
+    e.preventDefault();
+    if (!selectedBooking) return;
+    await submitBookingPatch(selectedBooking.id, {
+      booking_status: statusDraft,
+      payment_status: paymentStatusDraft,
+      lawyer_id: lawyerDraft || null,
+      admin_notes: notesDraft || null,
+    });
   }
 
   if (loading) {
@@ -138,12 +164,59 @@ export function BookingsTab() {
             </button>
           </div>
 
-          <div className="rounded-xl bg-[#F8F8F8] p-4 text-xs text-neutral-700">
-            <strong>Problem Description:</strong>{" "}
-            {selectedBooking.problem_description}
+          <div className="rounded-xl bg-[#F8F8F8] p-4 text-xs text-neutral-700 space-y-2">
+            <p>
+              <strong>Problem Description:</strong>{" "}
+              {selectedBooking.problem_description}
+            </p>
+            {(selectedBooking.payment_indication_submitted_at ||
+              selectedBooking.payment_indication_note) && (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-2.5 text-amber-950">
+                <strong>Payment Indication:</strong>{" "}
+                {selectedBooking.payment_indication_note || "Submitted"}{" "}
+                {selectedBooking.payment_indication_submitted_at &&
+                  `(${new Date(selectedBooking.payment_indication_submitted_at).toLocaleString("en-IN")})`}
+              </div>
+            )}
+            {((selectedBooking.evidence_paths?.length ?? 0) > 0 ||
+              selectedBooking.voice_path) && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {selectedBooking.evidence_paths?.map((ref, idx) => (
+                  <PrivateFileLinkButton
+                    key={`${ref}-${idx}`}
+                    storageRef={ref}
+                    label={`Evidence ${idx + 1}`}
+                  />
+                ))}
+                {selectedBooking.voice_path && (
+                  <PrivateFileLinkButton
+                    storageRef={selectedBooking.voice_path}
+                    label="Voice Note"
+                  />
+                )}
+              </div>
+            )}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-xs font-bold">
+                Payment Verification Status
+              </label>
+              <select
+                value={paymentStatusDraft}
+                onChange={(e) =>
+                  setPaymentStatusDraft(e.target.value as PaymentStatus)
+                }
+                className="w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm"
+              >
+                {PAYMENT_STATUSES.map((pst) => (
+                  <option key={pst} value={pst}>
+                    {pst}
+                  </option>
+                ))}
+              </select>
+            </div>
             <div>
               <label className="mb-1 block text-xs font-bold">
                 Booking Status
@@ -176,6 +249,43 @@ export function BookingsTab() {
                   </option>
                 ))}
               </select>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 pt-3">
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() =>
+                  submitBookingPatch(selectedBooking.id, {
+                    payment_status: "Successful",
+                    booking_status: "Confirmed",
+                    lawyer_id: lawyerDraft || null,
+                    admin_notes: notesDraft || "Payment verified by Admin",
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Verify &amp; Confirm Payment
+              </button>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() =>
+                  submitBookingPatch(selectedBooking.id, {
+                    payment_status: "Rejected",
+                    booking_status: "Cancelled",
+                    lawyer_id: lawyerDraft || null,
+                    admin_notes: notesDraft || "Payment indication rejected by Admin",
+                  })
+                }
+                className="inline-flex items-center gap-1.5 rounded-xl border border-red-300 bg-red-50 px-4 py-2 text-xs font-bold text-red-700 hover:bg-red-100 disabled:opacity-60"
+              >
+                <XCircle className="h-3.5 w-3.5" />
+                Reject Payment
+              </button>
             </div>
           </div>
 

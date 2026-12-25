@@ -3,10 +3,14 @@
 import React, { useState } from "react";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
+import { PrivateFileUploader } from "@/components/forms/PrivateFileUploader";
+import { VoiceMessageInput } from "@/components/forms/VoiceMessageInput";
 import type { Service } from "@/types/database";
 
 export function ContactEnquiryForm({ services }: { services: Service[] }) {
   const { showToast } = useToast();
+  const { t } = useLanguage();
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [email, setEmail] = useState("");
@@ -14,8 +18,14 @@ export function ContactEnquiryForm({ services }: { services: Service[] }) {
     services[0]?.title ?? "General Legal Consultation"
   );
   const [message, setMessage] = useState("");
+  const [documentPaths, setDocumentPaths] = useState<string[]>([]);
+  const [voicePath, setVoicePath] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
+  const [submittedInfo, setSubmittedInfo] = useState<{
+    enquiryCode: string;
+    emailSent: boolean;
+    emailNote?: string;
+  } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent) {
@@ -33,6 +43,8 @@ export function ContactEnquiryForm({ services }: { services: Service[] }) {
           email,
           legal_problem: legalProblem,
           message,
+          document_paths: documentPaths,
+          voice_path: voicePath,
         }),
       });
       const data = await res.json();
@@ -48,14 +60,24 @@ export function ContactEnquiryForm({ services }: { services: Service[] }) {
         return;
       }
 
-      setSubmitted(true);
+      const emailSent = Boolean(data.emailStatus?.userEmailSent);
+      const emailNote =
+        !emailSent && data.emailStatus?.error ? String(data.emailStatus.error) : undefined;
+
+      setSubmittedInfo({
+        enquiryCode: data.enquiryCode || "SAVED",
+        emailSent,
+        emailNote,
+      });
       setName("");
       setPhone("");
       setEmail("");
       setMessage("");
+      setDocumentPaths([]);
+      setVoicePath(null);
       showToast({
         title: "Enquiry Received",
-        description: "Our legal support team will reach out to you shortly.",
+        description: `Reference ID: ${data.enquiryCode || "Recorded"}`,
         type: "success",
       });
     } catch {
@@ -71,20 +93,33 @@ export function ContactEnquiryForm({ services }: { services: Service[] }) {
     }
   }
 
-  if (submitted) {
+  if (submittedInfo) {
     return (
       <div className="rounded-2xl border border-[#F5BD36]/40 bg-[#050505] p-8 text-center text-white">
         <CheckCircle2 className="mx-auto h-12 w-12 text-[#F5BD36]" />
         <h3 className="mt-4 font-serif text-2xl font-bold">
-          Thank You for Reaching Out
+          {t.common.successTitle}
         </h3>
-        <p className="mt-2 text-sm text-neutral-300">
-          Your enquiry has been securely recorded. A VakilforYou coordinator will
-          contact you shortly.
+        <p className="mt-2 font-mono text-sm font-bold text-[#F5BD36]">
+          {t.common.referenceId}: {submittedInfo.enquiryCode}
         </p>
+        <p className="mt-2 text-sm text-neutral-300">
+          Your enquiry and any uploaded evidence/voice recordings have been securely recorded.
+        </p>
+        {submittedInfo.emailSent ? (
+          <p className="mt-2 text-xs text-emerald-400">
+            Acknowledgement email sent to your email address.
+          </p>
+        ) : (
+          submittedInfo.emailNote && (
+            <p className="mt-2 text-xs text-amber-300">
+              Note: {submittedInfo.emailNote}
+            </p>
+          )
+        )}
         <button
           type="button"
-          onClick={() => setSubmitted(false)}
+          onClick={() => setSubmittedInfo(null)}
           className="mt-6 rounded-xl bg-[#F5BD36] px-6 py-2.5 text-sm font-bold text-[#050505] hover:bg-[#e5ae26]"
         >
           Send Another Enquiry
@@ -110,7 +145,7 @@ export function ContactEnquiryForm({ services }: { services: Service[] }) {
             htmlFor="contact-name"
             className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-700"
           >
-            Full Name *
+            {t.forms.fullName} *
           </label>
           <input
             id="contact-name"
@@ -128,7 +163,7 @@ export function ContactEnquiryForm({ services }: { services: Service[] }) {
             htmlFor="contact-phone"
             className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-700"
           >
-            Phone Number *
+            {t.forms.mobile} *
           </label>
           <input
             id="contact-phone"
@@ -136,7 +171,7 @@ export function ContactEnquiryForm({ services }: { services: Service[] }) {
             required
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
-            placeholder="+91 98765 43210"
+            placeholder="10-digit mobile number"
             className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm text-[#050505] focus:border-[#050505] focus:outline-none"
           />
         </div>
@@ -148,7 +183,7 @@ export function ContactEnquiryForm({ services }: { services: Service[] }) {
             htmlFor="contact-email"
             className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-700"
           >
-            Email Address *
+            {t.forms.email} *
           </label>
           <input
             id="contact-email"
@@ -166,7 +201,7 @@ export function ContactEnquiryForm({ services }: { services: Service[] }) {
             htmlFor="contact-problem"
             className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-700"
           >
-            Legal Problem *
+            {t.forms.problemType} *
           </label>
           <select
             id="contact-problem"
@@ -192,19 +227,38 @@ export function ContactEnquiryForm({ services }: { services: Service[] }) {
           htmlFor="contact-message"
           className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-700"
         >
-          Message *
+          {t.forms.problemDescription} *
         </label>
         <textarea
           id="contact-message"
-          rows={4}
+          rows={3}
           required
           minLength={10}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Briefly describe your legal issue and preferred time to connect..."
+          placeholder="Briefly describe your legal issue..."
           className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm text-[#050505] focus:border-[#050505] focus:outline-none"
         />
       </div>
+
+      {/* Evidence Upload + Voice Recording/Upload */}
+      <PrivateFileUploader
+        label={t.forms.uploadDocs}
+        hint="FIR, Notice, Deed, Photo evidence (PDF, JPG, PNG, WebP — Max 20 MB)"
+        bucket="client-uploads"
+        folder="home-evidence"
+        accept=".pdf,image/jpeg,image/png,image/webp"
+        multiple={true}
+        maxFiles={5}
+        value={documentPaths}
+        onChange={setDocumentPaths}
+      />
+
+      <VoiceMessageInput
+        value={voicePath}
+        onChange={setVoicePath}
+        label={t.forms.voiceMessage}
+      />
 
       <button
         type="submit"
@@ -214,12 +268,12 @@ export function ContactEnquiryForm({ services }: { services: Service[] }) {
         {submitting ? (
           <>
             <Loader2 className="h-4 w-4 animate-spin" />
-            Submitting Enquiry...
+            {t.common.submitting}
           </>
         ) : (
           <>
             <Send className="h-4 w-4" />
-            Submit Enquiry
+            {t.common.submit}
           </>
         )}
       </button>

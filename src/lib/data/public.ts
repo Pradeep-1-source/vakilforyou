@@ -18,7 +18,7 @@ export const DEFAULT_WEBSITE_SETTINGS: WebsiteSettings = {
   hero_headline: "Expert Legal Solutions. Just One Step Away.",
   hero_subheading:
     "Connect with experienced legal professionals and get the right guidance for your legal matters.",
-  about_title: "Trusted Legal Guidance, Built for Modern India",
+  about_title: "Trusted Site Blueprint, Built for Modern India",
   about_content:
     "VakilforYou connects individuals, families, and businesses with experienced legal professionals across practice areas through transparent consultation pricing, streamlined booking, and dedicated support.",
   contact_phone: "+91 90000 00000",

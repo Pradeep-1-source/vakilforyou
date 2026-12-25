@@ -42,6 +42,8 @@ export const createBookingOrderSchema = z.object({
   preferred_date: z.string().trim().optional().nullable(),
   preferred_slot: z.string().trim().max(80).optional().nullable(),
   consultation_mode: z.string().trim().max(60).optional().default("Phone / Video Call"),
+  evidence_paths: z.array(z.string()).max(8).optional().default([]),
+  voice_path: z.string().max(400).nullable().optional(),
 });
 
 export const verifyPaymentSchema = z.object({
@@ -134,6 +136,16 @@ export const adminBookingUpdateSchema = z.object({
     "Completed",
     "Cancelled",
   ]),
+  payment_status: z
+    .enum([
+      "Pending",
+      "Payment Pending Verification",
+      "Successful",
+      "Failed",
+      "Refunded",
+      "Rejected",
+    ])
+    .optional(),
   lawyer_id: z.string().uuid().nullable().optional(),
   admin_notes: z.string().trim().max(2000).nullable().optional(),
 });

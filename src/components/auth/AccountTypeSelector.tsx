@@ -13,7 +13,7 @@ export const ACCOUNT_TYPE_CARDS: Array<{
 }> = [
   {
     type: "client",
-    title: "LOOKING FOR AN ADVOCATE",
+    title: "FIND A LAWYER",
     description:
       "Find a verified advocate and get legal assistance for your problem.",
     icon: Search,

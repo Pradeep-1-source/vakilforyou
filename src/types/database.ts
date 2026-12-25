@@ -7,7 +7,13 @@ export type UserRole =
   | "junior_advocate"
   | "law_student";
 export type AvailabilityStatus = "Available" | "Busy" | "Unavailable";
-export type PaymentStatus = "Pending" | "Successful" | "Failed" | "Refunded";
+export type PaymentStatus =
+  | "Pending"
+  | "Payment Pending Verification"
+  | "Successful"
+  | "Failed"
+  | "Refunded"
+  | "Rejected";
 export type BookingStatus =
   | "Pending Payment"
   | "Confirmed"
@@ -122,6 +128,10 @@ export interface Booking {
   consultation_fee: number;
   payment_status: PaymentStatus;
   booking_status: BookingStatus;
+  evidence_paths?: string[];
+  voice_path?: string | null;
+  payment_indication_submitted_at?: string | null;
+  payment_indication_note?: string | null;
   admin_notes: string | null;
   created_at: string;
   updated_at: string;

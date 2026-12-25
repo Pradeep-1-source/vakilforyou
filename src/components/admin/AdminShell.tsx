@@ -41,6 +41,8 @@ import { AssociatesAdminTab } from "@/components/admin/AssociatesAdminTab";
 import { JuniorAdvocateAdminTab } from "@/components/admin/JuniorAdvocateAdminTab";
 import { ImportantLinksAdminTab } from "@/components/admin/ImportantLinksAdminTab";
 import { ClientRegistrationsAdminTab } from "@/components/admin/ClientRegistrationsAdminTab";
+import { FounderAdminTab } from "@/components/admin/FounderAdminTab";
+import { DisclaimerAdminTab } from "@/components/admin/DisclaimerAdminTab";
 
 type AdminSection =
   | "overview"
@@ -58,6 +60,8 @@ type AdminSection =
   | "legal_opinions"
   | "work_from_home"
   | "important_links"
+  | "founder_profile"
+  | "disclaimer_management"
   | "lawyers"
   | "payments"
   | "testimonials"
@@ -82,7 +86,9 @@ const NAV_ITEMS: Array<{
   { id: "legal_opinions", label: "Legal Opinion Requests", icon: FileCheck2 },
   { id: "work_from_home", label: "Work From Home Applications", icon: Headphones },
   { id: "important_links", label: "Important Links", icon: Globe },
-  { id: "bookings", label: "Paid Razorpay Bookings", icon: CalendarCheck },
+  { id: "founder_profile", label: "Founder Profile Management", icon: UserCheck },
+  { id: "disclaimer_management", label: "Disclaimer Management", icon: FileWarning },
+  { id: "bookings", label: "Bookings & Payment Verification", icon: CalendarCheck },
   { id: "payments", label: "Payments", icon: CreditCard },
   { id: "lawyers", label: "Paid Consultation Lawyers", icon: Briefcase },
   { id: "testimonials", label: "Testimonials", icon: MessageSquareQuote },
@@ -231,6 +237,8 @@ export function AdminShell({
             <SubmissionsAdminTab module="work_from_home_applications" />
           )}
           {activeTab === "important_links" && <ImportantLinksAdminTab />}
+          {activeTab === "founder_profile" && <FounderAdminTab />}
+          {activeTab === "disclaimer_management" && <DisclaimerAdminTab />}
           {activeTab === "bookings" && <BookingsTab />}
           {activeTab === "payments" && <PaymentsTab />}
           {activeTab === "lawyers" && <LawyersTab />}

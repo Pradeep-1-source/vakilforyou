@@ -16,6 +16,8 @@ import {
 } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
 import { ServiceIcon } from "@/components/ui/ServiceIcon";
+import { PrivateFileUploader } from "@/components/forms/PrivateFileUploader";
+import { VoiceMessageInput } from "@/components/forms/VoiceMessageInput";
 import type {
   Lawyer,
   Service,
@@ -106,10 +108,17 @@ const LANGUAGES = [
 
 const TIME_SLOTS = [
   "10:00 AM – 11:00 AM",
-  "11:30 AM – 12:30 PM",
+  "11:00 AM – 12:00 PM",
+  "12:00 PM – 01:00 PM",
   "02:00 PM – 03:00 PM",
+  "03:00 PM – 04:00 PM",
   "04:00 PM – 05:00 PM",
+  "05:00 PM – 06:00 PM",
   "06:00 PM – 07:00 PM",
+  "07:00 PM – 08:00 PM",
+  "08:00 PM – 09:00 PM",
+  "09:00 PM – 10:00 PM",
+  "10:00 PM – 11:00 PM",
 ];
 
 export function BookingWizard({
@@ -175,6 +184,15 @@ export function BookingWizard({
   const [preferredDate, setPreferredDate] = useState("");
   const [preferredSlot, setPreferredSlot] = useState(TIME_SLOTS[0]);
   const [consultationMode, setConsultationMode] = useState("Phone / Video Call");
+  const [evidencePaths, setEvidencePaths] = useState<string[]>([]);
+  const [voicePath, setVoicePath] = useState<string | null>(null);
+  const [indicatingPayment, setIndicatingPayment] = useState(false);
+  const [indicationNote, setIndicationNote] = useState("");
+  const [indicatedBooking, setIndicatedBooking] = useState<{
+    booking_code: string;
+    payment_status: string;
+    whatsapp_url: string;
+  } | null>(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -297,6 +315,8 @@ export function BookingWizard({
           preferred_date: preferredDate || null,
           preferred_slot: preferredSlot || null,
           consultation_mode: consultationMode,
+          evidence_paths: evidencePaths,
+          voice_path: voicePath,
         }),
       });
 
@@ -857,6 +877,25 @@ export function BookingWizard({
                       className="w-full rounded-xl border border-neutral-300 px-4 py-2.5 text-sm focus:border-[#050505] focus:outline-none"
                     />
                   </div>
+
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <PrivateFileUploader
+                      label="Supporting Evidence / Documents (Optional)"
+                      bucket="client-uploads"
+                      folder="booking-evidence"
+                      accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*"
+                      hint="PDF or image evidence stored privately"
+                      multiple
+                      maxFiles={5}
+                      value={evidencePaths}
+                      onChange={setEvidencePaths}
+                    />
+                    <VoiceMessageInput
+                      label="Voice Note (Optional)"
+                      value={voicePath}
+                      onChange={setVoicePath}
+                    />
+                  </div>
                 </div>
 
                 <div className="mt-8 flex items-center justify-between">
@@ -1111,6 +1150,113 @@ export function BookingWizard({
                       </>
                     )}
                   </button>
+                </div>
+
+                {/* Payment Indication & WhatsApp Notification */}
+                <div className="mt-5 rounded-2xl border border-neutral-200 bg-[#F7FAFF] p-5">
+                  {indicatedBooking ? (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <p className="text-sm font-bold text-[#092B50]">
+                          Booking ID: {indicatedBooking.booking_code}
+                        </p>
+                        <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold text-amber-900">
+                          {indicatedBooking.payment_status}
+                        </span>
+                      </div>
+                      <p className="text-xs text-neutral-700 leading-relaxed">
+                        Your payment indication of ₹{displayFee} has been recorded as{" "}
+                        <strong>Payment Pending Verification</strong>. Please notify Admin via WhatsApp for manual verification and confirmation.
+                      </p>
+                      <a
+                        href={indicatedBooking.whatsapp_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-5 py-3 text-xs font-extrabold text-white shadow transition hover:bg-[#1ebe5d]"
+                      >
+                        Notify Admin on WhatsApp to Confirm Booking
+                      </a>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                      <div className="flex-1 space-y-2">
+                        <p className="text-xs font-bold uppercase tracking-wider text-[#092B50]">
+                          Already Paid ₹{displayFee} via UPI / Direct Transfer?
+                        </p>
+                        <input
+                          type="text"
+                          value={indicationNote}
+                          onChange={(e) => setIndicationNote(e.target.value)}
+                          placeholder="Enter UPI / Transaction Reference Note (optional)"
+                          className="w-full rounded-xl border border-neutral-300 bg-white px-3.5 py-2 text-xs outline-none focus:border-[#092B50]"
+                        />
+                      </div>
+                      <button
+                        type="button"
+                        disabled={indicatingPayment}
+                        onClick={async () => {
+                          setIndicatingPayment(true);
+                          setErrorMsg(null);
+                          try {
+                            const res = await fetch("/api/bookings/indicate-payment", {
+                              method: "POST",
+                              headers: { "Content-Type": "application/json" },
+                              body: JSON.stringify({
+                                full_name: customerName,
+                                mobile_number: customerPhone,
+                                email: customerEmail,
+                                legal_category: resolvedProblemTitle,
+                                preferred_language: preferredLanguage,
+                                state: stateName,
+                                city,
+                                problem_description: problemDescription,
+                                evidence_paths: evidencePaths,
+                                voice_path: voicePath,
+                                indication_note: indicationNote.trim() || undefined,
+                              }),
+                            });
+                            const data = await res.json();
+                            if (!res.ok) {
+                              throw new Error(data.error || "Unable to submit payment indication.");
+                            }
+                            setIndicatedBooking({
+                              booking_code: data.booking_code,
+                              payment_status: data.payment_status,
+                              whatsapp_url: data.whatsapp_url,
+                            });
+                            showToast({
+                              title: "Payment Indication Submitted",
+                              description: `Status: ${data.payment_status}`,
+                              type: "success",
+                            });
+                          } catch (err) {
+                            const msg =
+                              err instanceof Error
+                                ? err.message
+                                : "Unable to submit payment indication.";
+                            setErrorMsg(msg);
+                            showToast({
+                              title: "Payment Indication Error",
+                              description: msg,
+                              type: "error",
+                            });
+                          } finally {
+                            setIndicatingPayment(false);
+                          }
+                        }}
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-[#092B50] bg-white px-5 py-2.5 text-xs font-bold text-[#092B50] transition hover:bg-[#092B50] hover:text-[#F5BD36] disabled:opacity-60"
+                      >
+                        {indicatingPayment ? (
+                          <>
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            Recording...
+                          </>
+                        ) : (
+                          `Indicate ₹${displayFee} Payment`
+                        )}
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-6 flex items-center justify-between">

@@ -32,7 +32,7 @@ export default async function FreeLegalAidPage() {
       <PageBanner
         badge="Pro Bono & Welfare Support"
         title="Free Legal Aid Assistance"
-        subtitle="Supporting eligible citizens facing financial hardship with confidential legal guidance and pro bono advocate referrals."
+        subtitle="Supporting eligible citizens facing financial hardship with confidential Site Blueprint resources and pro bono advocate referrals."
       />
       <main className="flex-1 py-12">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">

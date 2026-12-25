@@ -45,6 +45,6 @@ export function getRoleDisplayName(role?: string | null): string {
     case "client":
     case "customer":
     default:
-      return "Client (Looking for an Advocate)";
+      return "Client (Find a Lawyer)";
   }
 }

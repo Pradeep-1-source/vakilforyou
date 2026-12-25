@@ -2,6 +2,23 @@ import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { appointmentCreateSchema, generateReferenceCode } from "@/lib/upgrade-validations";
 
+function getISTNow(): { dateIST: string; timeIST: string } {
+  const now = new Date();
+  const dateIST = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+  const timeIST = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(now);
+  return { dateIST, timeIST };
+}
+
 export async function POST(request: Request) {
   try {
     const adminClient = createSupabaseAdminClient();
@@ -19,33 +36,43 @@ export async function POST(request: Request) {
     }
 
     const { appointment_date, slot_id } = parsed.data;
+    const { dateIST, timeIST } = getISTNow();
 
-    // Prevent past-date booking
-    const today = new Date().toISOString().slice(0, 10);
-    if (appointment_date < today) {
+    // Prevent past-date booking in Asia/Kolkata
+    if (appointment_date < dateIST) {
       return NextResponse.json(
-        { error: "Please choose today or a future date." },
+        { error: "Please choose today or a future date (IST)." },
         { status: 400 }
       );
     }
 
-    // Verify slot is active
+    // Verify slot is active and within 10:00 AM – 11:00 PM IST
     const { data: slot, error: slotErr } = await adminClient
       .from("appointment_slots")
-      .select("id, slot_label, is_active")
+      .select("id, slot_label, start_time, end_time, is_active")
       .eq("id", slot_id)
       .eq("is_active", true)
       .maybeSingle();
 
     if (slotErr) {
       return NextResponse.json(
-        { error: "Appointment calendar table is not initialized yet. Please run migration 009." },
+        { error: "Appointment calendar table is unavailable." },
         { status: 503 }
       );
     }
 
-    if (!slot) {
-      return NextResponse.json({ error: "Selected time slot is unavailable." }, { status: 400 });
+    if (!slot || slot.start_time < "10:00" || slot.end_time > "23:00") {
+      return NextResponse.json(
+        { error: "Selected time slot is outside consultation hours (10:00 AM – 11:00 PM IST)." },
+        { status: 400 }
+      );
+    }
+
+    if (appointment_date === dateIST && slot.start_time <= timeIST) {
+      return NextResponse.json(
+        { error: "Selected time slot for today has already passed in IST. Please choose a later slot." },
+        { status: 400 }
+      );
     }
 
     // Check blocked date or blocked specific slot
@@ -64,7 +91,7 @@ export async function POST(request: Request) {
       );
     }
 
-    // Check existing active booking to prevent duplicates
+    // Check existing active booking to prevent duplicate slot conflicts
     const { data: existing } = await adminClient
       .from("appointments")
       .select("id")

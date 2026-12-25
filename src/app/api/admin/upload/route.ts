@@ -8,6 +8,7 @@ const ALLOWED_BUCKETS = new Set([
   "site-assets",
   "associate-images",
   "legal-resources",
+  "founder-images",
 ]);
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",

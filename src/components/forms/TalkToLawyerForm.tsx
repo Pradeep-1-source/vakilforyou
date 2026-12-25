@@ -88,7 +88,7 @@ export function TalkToLawyerForm() {
             Confidential Legal Support
           </span>
           <h2 className="mt-4 font-serif text-3xl font-bold leading-snug">
-            Speak With Experienced Legal Guidance Without Delays
+            Explore Our Site Blueprint &amp; Consult Without Delays
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-neutral-200">
             Select your legal issue and leave your callback details, or choose a specific date and slot on our appointment calendar.

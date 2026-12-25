@@ -260,3 +260,27 @@ export interface ImportantLinkItem {
   created_at: string;
   updated_at: string;
 }
+
+export interface FounderProfile {
+  id: string;
+  full_name: string;
+  designation: string;
+  photo_url: string | null;
+  short_biography: string;
+  professional_background: string | null;
+  experience_details: string | null;
+  additional_info: string | null;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface DisclaimerRecord {
+  id: string;
+  title: string;
+  content: string;
+  agree_button_text: string;
+  is_published: boolean;
+  created_at: string;
+  updated_at: string;
+}

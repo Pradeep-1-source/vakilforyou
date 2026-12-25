@@ -21,9 +21,9 @@ const VALID_TYPES = new Set<PublicAccountType>([
 ]);
 
 export default async function LoginPage(props: {
-  searchParams: Promise<{ next?: string; mode?: string; type?: string }>;
+  searchParams: Promise<{ next?: string; mode?: string; type?: string; role?: string }>;
 }) {
-  const { next, mode, type } = await props.searchParams;
+  const { next, mode, type, role } = await props.searchParams;
   const auth = await getCurrentUserWithProfile();
 
   if (auth.userId) {
@@ -38,6 +38,11 @@ export default async function LoginPage(props: {
       ? (type as PublicAccountType)
       : null;
 
+  const initialLoginRole =
+    role && VALID_TYPES.has(role as PublicAccountType)
+      ? (role as PublicAccountType)
+      : null;
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#F8F8F8] px-4 py-12">
       <AuthForm
@@ -45,6 +50,7 @@ export default async function LoginPage(props: {
         nextPath={next}
         initialMode={mode === "create" ? "create" : "signin"}
         initialAccountType={initialAccountType}
+        initialLoginRole={initialLoginRole}
       />
     </div>
   );

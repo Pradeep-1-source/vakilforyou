@@ -127,7 +127,7 @@ export default async function ContactUsPage() {
               <p className="mt-1 mb-6 text-xs text-neutral-600">
                 Prefer detailed jurisdiction &amp; document attachments? Use the{" "}
                 <a href="/enquiry" className="font-bold text-[#092B50] underline">
-                  Looking for an Advocate
+                  Find a Lawyer
                 </a>{" "}
                 form instead.
               </p>

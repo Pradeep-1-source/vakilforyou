@@ -117,7 +117,7 @@ export function RoleRegistrationForms({
 
   const meta = {
     client: {
-      title: "Looking for an Advocate — Client Registration",
+      title: "Find a Lawyer — Client Registration",
       desc: "Create your confidential client account and share your legal matter.",
     },
     advocate: {

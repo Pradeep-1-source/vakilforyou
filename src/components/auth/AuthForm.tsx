@@ -16,6 +16,7 @@ import {
 import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { useToast } from "@/components/ui/ToastProvider";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import { AccountTypeSelector } from "@/components/auth/AccountTypeSelector";
 import { RoleRegistrationForms } from "@/components/auth/RoleRegistrationForms";
 import type { PublicAccountType } from "@/lib/role-routing";
@@ -27,14 +28,17 @@ export function AuthForm({
   nextPath,
   initialMode = "signin",
   initialAccountType = null,
+  initialLoginRole = null,
 }: {
   configured: boolean;
   nextPath?: string;
   initialMode?: "signin" | "create" | "signup";
   initialAccountType?: PublicAccountType | null;
+  initialLoginRole?: PublicAccountType | null;
 }) {
   const router = useRouter();
   const { showToast } = useToast();
+  const { t } = useLanguage();
 
   const resolvedInitialMode: AuthMode =
     initialMode === "create" || initialMode === "signup"
@@ -47,6 +51,16 @@ export function AuthForm({
   const [selectedType, setSelectedType] = useState<PublicAccountType | null>(
     initialAccountType
   );
+  const loginRoleLabel =
+    initialLoginRole === "client"
+      ? "Client"
+      : initialLoginRole === "advocate"
+      ? "Advocate"
+      : initialLoginRole === "junior_advocate"
+      ? "Junior Advocate"
+      : initialLoginRole === "law_student"
+      ? "Law Student"
+      : null;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -163,11 +177,17 @@ export function AuthForm({
           <BrandLogo size="md" variant="dark" />
         </div>
         <h1 className="mt-4 font-serif text-3xl font-bold">
-          {mode === "signin" ? "Welcome Back" : "Reset Password"}
+          {mode === "signin"
+            ? loginRoleLabel
+              ? `${t.auth.signInBtn} — ${loginRoleLabel}`
+              : t.auth.welcomeBack
+            : t.auth.resetPasswordTitle}
         </h1>
         <p className="mt-1 text-xs text-neutral-400">
           {mode === "signin"
-            ? "Sign in to access your VakilforYou dashboard"
+            ? loginRoleLabel
+              ? `${t.auth.signInSubtitle} (${loginRoleLabel})`
+              : t.auth.signInSubtitle
             : "Enter your email address to receive a reset link"}
         </p>
       </div>
@@ -214,7 +234,7 @@ export function AuthForm({
                 htmlFor="auth-email"
                 className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-neutral-700"
               >
-                Email Address
+                {t.auth.emailAddress}
               </label>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
@@ -237,7 +257,7 @@ export function AuthForm({
                     htmlFor="auth-password"
                     className="block text-xs font-bold uppercase tracking-wider text-neutral-700"
                   >
-                    Password
+                    {t.auth.password}
                   </label>
                   <button
                     type="button"
@@ -247,7 +267,7 @@ export function AuthForm({
                     }}
                     className="text-xs font-semibold text-[#092B50] hover:underline"
                   >
-                    Forgot Password?
+                    {t.auth.forgotPassword}
                   </button>
                 </div>
                 <div className="relative">
@@ -290,7 +310,7 @@ export function AuthForm({
                 </>
               ) : (
                 <>
-                  {mode === "signin" ? "Sign In" : "Send Reset Link"}
+                  {mode === "signin" ? t.auth.signInBtn : t.auth.sendResetLink}
                   <ArrowRight className="h-4 w-4" />
                 </>
               )}
@@ -310,7 +330,7 @@ export function AuthForm({
               className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-[#092B50] bg-[#F7FAFF] px-5 py-3 text-sm font-bold text-[#092B50] transition hover:bg-[#092B50] hover:text-[#F5BD36]"
             >
               <Plus className="h-4 w-4 stroke-[2.5]" />
-              Create Account
+              {t.auth.createAccountBtn}
             </button>
           ) : (
             <p className="text-center text-xs text-neutral-600">

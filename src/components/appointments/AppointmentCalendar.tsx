@@ -27,16 +27,24 @@ function toIsoDate(year: number, monthIndex: number, day: number): string {
 export function AppointmentCalendar({ lawyers }: { lawyers: Lawyer[] }) {
   const { showToast } = useToast();
 
-  const today = useMemo(() => new Date(), []);
-  const todayIso = useMemo(() => today.toISOString().slice(0, 10), [today]);
+  const todayIso = useMemo(() => {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Kolkata",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).format(new Date());
+  }, []);
+  const [istYear, istMonth] = todayIso.split("-").map(Number);
 
-  const [viewYear, setViewYear] = useState(today.getFullYear());
-  const [viewMonth, setViewMonth] = useState(today.getMonth());
+  const [viewYear, setViewYear] = useState(istYear);
+  const [viewMonth, setViewMonth] = useState(istMonth - 1);
   const [selectedDate, setSelectedDate] = useState<string>(todayIso);
 
   const [slots, setSlots] = useState<AppointmentSlot[]>([]);
   const [bookedSlotIds, setBookedSlotIds] = useState<string[]>([]);
   const [blockedSlotIds, setBlockedSlotIds] = useState<string[]>([]);
+  const [passedSlotIds, setPassedSlotIds] = useState<string[]>([]);
   const [fullDayBlocked, setFullDayBlocked] = useState(false);
   const [blockedReason, setBlockedReason] = useState<string | null>(null);
   const [migrationPending, setMigrationPending] = useState(false);
@@ -67,6 +75,7 @@ export function AppointmentCalendar({ lawyers }: { lawyers: Lawyer[] }) {
         setSlots(json.slots ?? []);
         setBookedSlotIds(json.bookedSlotIds ?? []);
         setBlockedSlotIds(json.blockedSlotIds ?? []);
+        setPassedSlotIds(json.passedSlotIds ?? []);
         setFullDayBlocked(Boolean(json.fullDayBlocked));
         setBlockedReason(json.blockedReason ?? null);
         setMigrationPending(Boolean(json.migrationPending));
@@ -248,11 +257,14 @@ export function AppointmentCalendar({ lawyers }: { lawyers: Lawyer[] }) {
 
         {/* Time Slots */}
         <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="flex items-center gap-2 font-serif text-lg font-bold text-[#092B50]">
               <Clock className="h-5 w-5 text-[#F5BD36]" />
               Available Time Slots ({selectedDate})
             </h3>
+            <span className="rounded-full bg-[#F7FAFF] px-3 py-1 text-[11px] font-bold text-[#092B50]">
+              10:00 AM – 11:00 PM IST (Asia/Kolkata)
+            </span>
           </div>
 
           {loadingSlots ? (
@@ -277,17 +289,19 @@ export function AppointmentCalendar({ lawyers }: { lawyers: Lawyer[] }) {
           ) : (
             <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
               {slots.map((slot) => {
-                const taken =
+                const isBookedOrBlocked =
                   bookedSlotIds.includes(slot.id) || blockedSlotIds.includes(slot.id);
+                const isPassed = passedSlotIds.includes(slot.id);
+                const disabled = isBookedOrBlocked || isPassed;
                 const active = selectedSlotId === slot.id;
                 return (
                   <button
                     key={slot.id}
                     type="button"
-                    disabled={taken}
+                    disabled={disabled}
                     onClick={() => setSelectedSlotId(slot.id)}
                     className={`rounded-xl border px-3 py-3 text-center text-xs font-bold transition ${
-                      taken
+                      disabled
                         ? "cursor-not-allowed border-neutral-200 bg-neutral-100 text-neutral-400 line-through"
                         : active
                         ? "border-[#092B50] bg-[#092B50] text-[#F5BD36] shadow"
@@ -295,7 +309,16 @@ export function AppointmentCalendar({ lawyers }: { lawyers: Lawyer[] }) {
                     }`}
                   >
                     {slot.slot_label}
-                    {taken && <span className="mt-0.5 block text-[10px] no-underline">Booked / Blocked</span>}
+                    {isBookedOrBlocked && (
+                      <span className="mt-0.5 block text-[10px] no-underline">
+                        Booked / Blocked
+                      </span>
+                    )}
+                    {!isBookedOrBlocked && isPassed && (
+                      <span className="mt-0.5 block text-[10px] no-underline">
+                        Slot Passed
+                      </span>
+                    )}
                   </button>
                 );
               })}

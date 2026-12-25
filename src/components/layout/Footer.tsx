@@ -1,6 +1,10 @@
+"use client";
+
+import React from "react";
 import Link from "next/link";
 import { Mail, MapPin, Phone, Globe, MessageCircle } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { Service, WebsiteSettings } from "@/types/database";
 
 interface FooterProps {
@@ -8,7 +12,11 @@ interface FooterProps {
   services: Service[];
 }
 
+const WHATSAPP_INQUIRY_MESSAGE =
+  "Hello, I visited the Vakil For You website. I'm interested in your legal services. Please share more details.";
+
 export function Footer({ settings, services }: FooterProps) {
+  const { t } = useLanguage();
   const socialEntries = Object.entries(settings.social_links || {}).filter(
     ([, url]) => typeof url === "string" && url.trim().length > 0
   );
@@ -17,6 +25,9 @@ export function Footer({ settings, services }: FooterProps) {
   const phone = settings.contact_phone?.trim() || "8122570684";
   const whatsappRaw = (settings.whatsapp_number?.trim() || "8122570684").replace(/\D/g, "");
   const whatsappDigits = whatsappRaw.length === 10 ? `91${whatsappRaw}` : whatsappRaw;
+  const whatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
+    WHATSAPP_INQUIRY_MESSAGE
+  )}`;
 
   return (
     <footer className="border-t border-[#F5BD36]/30 bg-gradient-to-b from-[#092B50] to-[#050505] text-neutral-300">
@@ -43,13 +54,13 @@ export function Footer({ settings, services }: FooterProps) {
                 {phone}
               </a>
               <a
-                href={`https://wa.me/${whatsappDigits}`}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#1ebe5d]"
               >
                 <MessageCircle className="h-3.5 w-3.5" />
-                WhatsApp
+                {t.nav.whatsapp}
               </a>
             </div>
             {socialEntries.length > 0 && (
@@ -73,52 +84,52 @@ export function Footer({ settings, services }: FooterProps) {
           {/* Platform Portals */}
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-[#F5BD36]">
-              Platform Portals
+              {t.footer.platformPortals}
             </h3>
             <ul className="mt-4 space-y-2 text-sm">
               <li>
                 <Link href="/about" className="hover:text-[#F5BD36]">
-                  About Vakil For You
+                  {t.footer.aboutBrand}
                 </Link>
               </li>
               <li>
                 <Link href="/enquiry" className="hover:text-[#F5BD36]">
-                  Looking for an Advocate
+                  {t.footer.findALawyer}
                 </Link>
               </li>
               <li>
                 <Link href="/appointments" className="hover:text-[#F5BD36]">
-                  Online Appointment Booking
+                  {t.footer.onlineAppointment}
                 </Link>
               </li>
               <li>
                 <Link href="/talk-to-a-lawyer" className="hover:text-[#F5BD36]">
-                  Talk to a Lawyer
+                  {t.footer.talkToLawyer}
                 </Link>
               </li>
               <li>
                 <Link href="/associates" className="hover:text-[#F5BD36]">
-                  Our Associates
+                  {t.footer.ourAssociates}
                 </Link>
               </li>
               <li>
                 <Link href="/login" className="hover:text-[#F5BD36]">
-                  Login / Create Account
+                  {t.footer.loginCreateAccount}
                 </Link>
               </li>
               <li>
                 <Link href="/login?mode=create&type=advocate" className="hover:text-[#F5BD36]">
-                  Join as an Advocate
+                  {t.footer.joinAdvocate}
                 </Link>
               </li>
               <li>
                 <Link href="/login?mode=create&type=junior_advocate" className="hover:text-[#F5BD36]">
-                  Junior Advocate Portal
+                  {t.footer.juniorPortal}
                 </Link>
               </li>
               <li>
                 <Link href="/login?mode=create&type=law_student" className="hover:text-[#F5BD36]">
-                  Law Student Internships
+                  {t.footer.lawStudentPortal}
                 </Link>
               </li>
             </ul>
@@ -127,32 +138,32 @@ export function Footer({ settings, services }: FooterProps) {
           {/* Specialized Assistance & Services */}
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-[#F5BD36]">
-              Assistance &amp; Services
+              {t.footer.assistanceServices}
             </h3>
             <ul className="mt-4 space-y-2 text-sm">
               <li>
                 <Link href="/free-legal-aid" className="hover:text-[#F5BD36]">
-                  Free Legal Aid
+                  {t.footer.freeLegalAid}
                 </Link>
               </li>
               <li>
                 <Link href="/legal-notice" className="hover:text-[#F5BD36]">
-                  Legal Notice Assistance
+                  {t.footer.legalNotice}
                 </Link>
               </li>
               <li>
                 <Link href="/legal-opinion" className="hover:text-[#F5BD36]">
-                  Property Legal Opinion
+                  {t.footer.legalOpinion}
                 </Link>
               </li>
               <li>
                 <Link href="/work-from-home" className="hover:text-[#F5BD36]">
-                  Work From Home
+                  {t.footer.workFromHome}
                 </Link>
               </li>
               <li>
                 <Link href="/important-links" className="hover:text-[#F5BD36]">
-                  Important Links
+                  {t.footer.importantLinks}
                 </Link>
               </li>
               {displayedServices.slice(0, 3).map((service) => (
@@ -171,7 +182,7 @@ export function Footer({ settings, services }: FooterProps) {
           {/* Contact & Policies */}
           <div>
             <h3 className="text-sm font-bold uppercase tracking-wider text-[#F5BD36]">
-              Contact Details
+              {t.footer.contactDetails}
             </h3>
             <ul className="mt-4 space-y-3 text-sm">
               <li className="flex items-start gap-2.5">
@@ -196,27 +207,27 @@ export function Footer({ settings, services }: FooterProps) {
             </ul>
 
             <h4 className="mt-6 text-xs font-bold uppercase tracking-wider text-neutral-300">
-              Policies &amp; Language
+              {t.footer.policiesAndLanguage}
             </h4>
             <ul className="mt-2.5 space-y-1.5 text-xs">
               <li>
                 <Link href="/language" className="hover:text-[#F5BD36]">
-                  Language Selection
+                  {t.footer.languageSelection}
                 </Link>
               </li>
               <li>
                 <Link href="/privacy-policy" className="hover:text-[#F5BD36]">
-                  Privacy Policy
+                  {t.footer.privacyPolicy}
                 </Link>
               </li>
               <li>
                 <Link href="/terms-and-conditions" className="hover:text-[#F5BD36]">
-                  Terms and Conditions
+                  {t.footer.termsAndConditions}
                 </Link>
               </li>
               <li>
                 <Link href="/refund-policy" className="hover:text-[#F5BD36]">
-                  Refund Policy
+                  {t.footer.refundPolicy}
                 </Link>
               </li>
             </ul>
@@ -225,8 +236,8 @@ export function Footer({ settings, services }: FooterProps) {
 
         <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-neutral-400 sm:flex-row">
           <p>
-            © {new Date().getFullYear()} {settings.brand_name} — {settings.tagline}. All
-            rights reserved.
+            © {new Date().getFullYear()} {settings.brand_name} — {settings.tagline}.{" "}
+            {t.footer.rightsReserved}
           </p>
           <p>
             9C Nelson Square, Nelson Manickam Road, Aminjikarai, Chennai • Call/WhatsApp: {phone}

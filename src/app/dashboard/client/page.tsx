@@ -79,7 +79,7 @@ export default async function ClientDashboardPage() {
       userRole={role}
       userName={auth.profile?.full_name || auth.email || "Client"}
       userEmail={auth.email || ""}
-      roleBadge="Client Dashboard • Looking for an Advocate"
+      roleBadge="Client Dashboard • Find a Lawyer"
     >
       <div className="space-y-8">
         {/* Next Step Consultation Banner */}

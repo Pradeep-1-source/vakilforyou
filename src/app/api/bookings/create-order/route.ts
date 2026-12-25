@@ -124,32 +124,53 @@ export async function POST(request: Request) {
     const amountPaise = Math.round(finalFee * 100);
 
     // 3. Create booking in Pending state
-    const { data: booking, error: bookingError } = await adminClient
+    const baseInsert = {
+      booking_code: bookingCode,
+      user_id: authUser?.id ?? null,
+      service_category_id: category.id,
+      service_id: resolvedServiceId,
+      lawyer_id: resolvedLawyerId,
+      legal_problem_title: resolvedProblemTitle,
+      customer_name: input.customer_name,
+      customer_phone: input.customer_phone,
+      customer_email: input.customer_email,
+      country: input.country || "India",
+      state: input.state,
+      city: input.city,
+      preferred_language: input.preferred_language,
+      problem_description: input.problem_description,
+      preferred_date: input.preferred_date || null,
+      preferred_slot: input.preferred_slot || null,
+      consultation_mode: input.consultation_mode || "Phone / Video Call",
+      consultation_fee: finalFee,
+      payment_status: "Pending",
+      booking_status: "Pending Payment",
+    };
+
+    let { data: booking, error: bookingError } = await adminClient
       .from("bookings")
       .insert({
-        booking_code: bookingCode,
-        user_id: authUser?.id ?? null,
-        service_category_id: category.id,
-        service_id: resolvedServiceId,
-        lawyer_id: resolvedLawyerId,
-        legal_problem_title: resolvedProblemTitle,
-        customer_name: input.customer_name,
-        customer_phone: input.customer_phone,
-        customer_email: input.customer_email,
-        country: input.country || "India",
-        state: input.state,
-        city: input.city,
-        preferred_language: input.preferred_language,
-        problem_description: input.problem_description,
-        preferred_date: input.preferred_date || null,
-        preferred_slot: input.preferred_slot || null,
-        consultation_mode: input.consultation_mode || "Phone / Video Call",
-        consultation_fee: finalFee,
-        payment_status: "Pending",
-        booking_status: "Pending Payment",
+        ...baseInsert,
+        evidence_paths: input.evidence_paths ?? [],
+        voice_path: input.voice_path ?? null,
       })
       .select("id, booking_code")
       .single();
+
+    if (
+      bookingError &&
+      bookingError.message.toLowerCase().includes("column") &&
+      (bookingError.message.includes("evidence_paths") ||
+        bookingError.message.includes("voice_path"))
+    ) {
+      const retry = await adminClient
+        .from("bookings")
+        .insert(baseInsert)
+        .select("id, booking_code")
+        .single();
+      booking = retry.data;
+      bookingError = retry.error;
+    }
 
     if (bookingError || !booking) {
       return NextResponse.json(

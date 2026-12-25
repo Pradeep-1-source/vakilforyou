@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
 import { isSupabaseAdminConfigured } from "@/lib/env";
 import { clientEnquiryExtendedSchema, generateReferenceCode } from "@/lib/upgrade-validations";
+import { sendEnquiryNotificationEmails } from "@/lib/email";
 
 export async function POST(request: Request) {
   try {
@@ -78,10 +79,28 @@ export async function POST(request: Request) {
       }
     }
 
+    const { data: ws } = await admin
+      .from("website_settings")
+      .select("contact_email")
+      .eq("site_key", "main")
+      .maybeSingle();
+
+    const emailStatus = await sendEnquiryNotificationEmails({
+      enquiryId: referenceCode,
+      userName: d.name,
+      userEmail: d.email,
+      mobileNumber: d.phone,
+      category: d.legal_problem,
+      description: d.message,
+      submittedAtIso: new Date().toISOString(),
+      adminEmailFallback: ws?.contact_email ?? null,
+    });
+
     return NextResponse.json(
       {
         success: true,
         referenceCode,
+        emailStatus,
         message: "Your confidential enquiry has been submitted.",
       },
       { status: 201 }

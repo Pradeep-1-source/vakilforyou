@@ -10,7 +10,7 @@ import { getCurrentUserWithProfile } from "@/lib/auth";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Looking for an Advocate — Confidential Client Enquiry",
+  title: "Find a Lawyer — Confidential Client Enquiry",
   description:
     "Submit your legal problem, district, nearby police station/court, supporting documents, and voice message confidentially to VakilforYou.",
 };
@@ -30,7 +30,7 @@ export default async function ClientEnquiryPage() {
         userRole={auth.profile?.role ?? null}
       />
       <PageBanner
-        badge="Looking for an Advocate?"
+        badge="Find a Lawyer"
         title="Client Legal Enquiry Form"
         subtitle="Share your personal details, local police station & nearby court jurisdiction, opposite party district, documents, photos, or a voice recording privately."
       />

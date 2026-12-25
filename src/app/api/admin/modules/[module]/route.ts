@@ -15,6 +15,8 @@ const ALLOWED_MODULES = new Set([
   "legal_opinion_requests",
   "work_from_home_applications",
   "important_links",
+  "founder_profiles",
+  "disclaimers",
 ]);
 
 export async function GET(
@@ -39,6 +41,8 @@ export async function GET(
     query = query.order("display_order", { ascending: true });
   } else if (module === "appointment_blocked_dates") {
     query = query.order("blocked_date", { ascending: true });
+  } else if (module === "founder_profiles" || module === "disclaimers") {
+    query = query.order("updated_at", { ascending: false });
   } else {
     query = query.order("created_at", { ascending: false });
   }
