@@ -227,3 +227,79 @@ function escapeHtml(str: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 }
+
+export async function sendPasswordResetLinkEmail(params: {
+  toEmail: string;
+  resetUrl: string;
+}): Promise<{ configured: boolean; sent: boolean; error?: string }> {
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  const smtpHost = process.env.SMTP_HOST?.trim();
+  const smtpPort = Number(process.env.SMTP_PORT || "587");
+  const smtpUser = process.env.SMTP_USER?.trim();
+  const smtpPass = process.env.SMTP_PASS?.trim();
+  const fromEmail =
+    process.env.SMTP_FROM?.trim() || smtpUser || "VakilforYou <noreply@vakilforyou.com>";
+
+  const hasResend = Boolean(resendKey);
+  const hasSmtp = Boolean(smtpHost && smtpUser && smtpPass);
+
+  if (!hasResend && !hasSmtp) {
+    return {
+      configured: false,
+      sent: false,
+      error: "Email provider is not configured.",
+    };
+  }
+
+  const subject = "Reset Your Password – VakilforYou";
+  const text = `We received a request to reset your VakilforYou password.\n\nClick the secure link below to choose a new password:\n${params.resetUrl}\n\nIf you did not request this, you can safely ignore this email.`;
+  const html = `<div style="font-family:sans-serif;max-width:560px;line-height:1.6;color:#111827">
+    <h2 style="color:#082D4A;margin-bottom:8px;">Reset Your VakilforYou Password</h2>
+    <p>We received a request to reset the password for your account (${escapeHtml(params.toEmail)}).</p>
+    <p style="margin:20px 0;">
+      <a href="${escapeHtml(params.resetUrl)}" style="background:#082D4A;color:#F5BD36;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold;display:inline-block;">
+        Reset Password
+      </a>
+    </p>
+    <p style="font-size:12px;color:#6b7280;">If the button does not open, copy this URL into your browser:<br/>${escapeHtml(params.resetUrl)}</p>
+  </div>`;
+
+  try {
+    if (hasResend && resendKey) {
+      await sendViaResend({
+        apiKey: resendKey,
+        from: fromEmail,
+        to: params.toEmail,
+        subject,
+        text,
+        html,
+      });
+      return { configured: true, sent: true };
+    }
+
+    if (hasSmtp) {
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: { user: smtpUser, pass: smtpPass },
+      });
+      await transporter.sendMail({
+        from: fromEmail,
+        to: params.toEmail,
+        subject,
+        text,
+        html,
+      });
+      return { configured: true, sent: true };
+    }
+  } catch (err) {
+    return {
+      configured: true,
+      sent: false,
+      error: err instanceof Error ? err.message : "Password reset delivery failed.",
+    };
+  }
+
+  return { configured: false, sent: false };
+}

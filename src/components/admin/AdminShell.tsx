@@ -43,6 +43,7 @@ import { ImportantLinksAdminTab } from "@/components/admin/ImportantLinksAdminTa
 import { ClientRegistrationsAdminTab } from "@/components/admin/ClientRegistrationsAdminTab";
 import { FounderAdminTab } from "@/components/admin/FounderAdminTab";
 import { DisclaimerAdminTab } from "@/components/admin/DisclaimerAdminTab";
+import { WebsiteStatsTab } from "@/components/admin/WebsiteStatsTab";
 
 type AdminSection =
   | "overview"
@@ -62,6 +63,7 @@ type AdminSection =
   | "important_links"
   | "founder_profile"
   | "disclaimer_management"
+  | "website_stats"
   | "lawyers"
   | "payments"
   | "testimonials"
@@ -88,6 +90,7 @@ const NAV_ITEMS: Array<{
   { id: "important_links", label: "Important Links", icon: Globe },
   { id: "founder_profile", label: "Founder Profile Management", icon: UserCheck },
   { id: "disclaimer_management", label: "Disclaimer Management", icon: FileWarning },
+  { id: "website_stats", label: "Website Statistics", icon: BookOpen },
   { id: "bookings", label: "Bookings & Payment Verification", icon: CalendarCheck },
   { id: "payments", label: "Payments", icon: CreditCard },
   { id: "lawyers", label: "Paid Consultation Lawyers", icon: Briefcase },
@@ -239,6 +242,7 @@ export function AdminShell({
           {activeTab === "important_links" && <ImportantLinksAdminTab />}
           {activeTab === "founder_profile" && <FounderAdminTab />}
           {activeTab === "disclaimer_management" && <DisclaimerAdminTab />}
+          {activeTab === "website_stats" && <WebsiteStatsTab />}
           {activeTab === "bookings" && <BookingsTab />}
           {activeTab === "payments" && <PaymentsTab />}
           {activeTab === "lawyers" && <LawyersTab />}

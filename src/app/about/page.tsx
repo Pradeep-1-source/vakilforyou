@@ -39,7 +39,7 @@ export default async function AboutUsPage() {
   ]);
 
   const socialEntries = Object.entries(settings.social_links || {}).filter(
-    ([, u]) => typeof u === "string" && u.trim().length > 0
+    ([k, u]) => k !== "__site_stats" && typeof u === "string" && u.trim().length > 0
   );
 
   return (

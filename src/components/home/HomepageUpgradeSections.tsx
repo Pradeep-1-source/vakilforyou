@@ -19,13 +19,13 @@ import {
   Landmark,
   Mail,
   MapPin,
-  MessageCircle,
   Phone,
   Scale,
   ShieldCheck,
   UserPlus,
 } from "lucide-react";
 import { useLanguage } from "@/components/providers/LanguageProvider";
+import { WhatsAppButton } from "@/components/ui/WhatsAppLink";
 import { ServicesShowcase } from "@/components/home/ServicesShowcase";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { ContactEnquiryForm } from "@/components/home/ContactEnquiryForm";
@@ -98,8 +98,6 @@ export function HomepageUpgradeSections({
   const { t } = useLanguage();
 
   const phone = settings.contact_phone?.trim() || "8122570684";
-  const whatsappRaw = (settings.whatsapp_number?.trim() || "8122570684").replace(/\D/g, "");
-  const waHref = `https://wa.me/${whatsappRaw.length === 10 ? `91${whatsappRaw}` : whatsappRaw}`;
 
   return (
     <>
@@ -683,14 +681,10 @@ export function HomepageUpgradeSections({
                   >
                     <Phone className="h-3.5 w-3.5" /> Call Now
                   </a>
-                  <a
-                    href={waHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#25D366] px-4 py-2 text-xs font-bold text-white"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
-                  </a>
+                  <WhatsAppButton
+                    whatsappNumber={settings.whatsapp_number || phone}
+                    label="WhatsApp"
+                  />
                 </div>
               </div>
             </div>

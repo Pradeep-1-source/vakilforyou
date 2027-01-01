@@ -2,8 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import { Mail, MapPin, Phone, Globe, MessageCircle } from "lucide-react";
+import { Mail, MapPin, Phone, Globe } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { WhatsAppButton } from "@/components/ui/WhatsAppLink";
 import { useLanguage } from "@/components/providers/LanguageProvider";
 import type { Service, WebsiteSettings } from "@/types/database";
 
@@ -12,22 +13,17 @@ interface FooterProps {
   services: Service[];
 }
 
-const WHATSAPP_INQUIRY_MESSAGE =
-  "Hello, I visited the Vakil For You website. I'm interested in your legal services. Please share more details.";
-
 export function Footer({ settings, services }: FooterProps) {
   const { t } = useLanguage();
   const socialEntries = Object.entries(settings.social_links || {}).filter(
-    ([, url]) => typeof url === "string" && url.trim().length > 0
+    ([k, url]) =>
+      k !== "__site_stats" &&
+      typeof url === "string" &&
+      url.trim().length > 0
   );
 
   const displayedServices = services.slice(0, 6);
   const phone = settings.contact_phone?.trim() || "8122570684";
-  const whatsappRaw = (settings.whatsapp_number?.trim() || "8122570684").replace(/\D/g, "");
-  const whatsappDigits = whatsappRaw.length === 10 ? `91${whatsappRaw}` : whatsappRaw;
-  const whatsappUrl = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(
-    WHATSAPP_INQUIRY_MESSAGE
-  )}`;
 
   return (
     <footer className="border-t border-[#F5BD36]/30 bg-gradient-to-b from-[#092B50] to-[#050505] text-neutral-300">
@@ -53,15 +49,11 @@ export function Footer({ settings, services }: FooterProps) {
                 <Phone className="h-3.5 w-3.5" />
                 {phone}
               </a>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-[#25D366] px-3 py-1.5 text-xs font-bold text-white transition hover:bg-[#1ebe5d]"
-              >
-                <MessageCircle className="h-3.5 w-3.5" />
-                {t.nav.whatsapp}
-              </a>
+              <WhatsAppButton
+                whatsappNumber={settings.whatsapp_number || phone}
+                variant="pill"
+                label={t.nav.whatsapp}
+              />
             </div>
             {socialEntries.length > 0 && (
               <div className="flex flex-wrap gap-2 pt-1">

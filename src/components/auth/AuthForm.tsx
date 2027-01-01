@@ -84,11 +84,14 @@ export function AuthForm({
       const supabase = createSupabaseBrowserClient();
 
       if (mode === "forgot") {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
-          redirectTo: `${window.location.origin}/login`,
+        const res = await fetch("/api/auth/forgot-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.trim() }),
         });
-        if (error) {
-          setErrorMsg(error.message);
+        const json = await res.json();
+        if (!res.ok) {
+          setErrorMsg(json.error || "Unable to send password reset link.");
           setLoading(false);
           return;
         }

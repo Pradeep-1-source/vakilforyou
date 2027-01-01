@@ -153,7 +153,7 @@ export function DisclaimerAdminTab() {
     <div className="space-y-6">
       {migrationPending && (
         <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
-          Run <code>supabase/migrations/012_complete_improvements.sql</code> in Supabase SQL Editor to create the{" "}
+          Run <code>supabase/migrations/013_stats_and_improvements.sql</code> in Supabase SQL Editor to create the{" "}
           <code>disclaimers</code> table before saving.
         </div>
       )}

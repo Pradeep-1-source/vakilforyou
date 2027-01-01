@@ -198,7 +198,7 @@ export function FounderAdminTab() {
     <div className="space-y-6">
       {migrationPending && (
         <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 text-xs text-amber-900">
-          Run <code>supabase/migrations/012_complete_improvements.sql</code> in Supabase SQL Editor to create the{" "}
+          Run <code>supabase/migrations/013_stats_and_improvements.sql</code> in Supabase SQL Editor to create the{" "}
           <code>founder_profiles</code> table before saving.
         </div>
       )}
@@ -323,16 +323,18 @@ export function FounderAdminTab() {
 
         <div className="grid gap-4 sm:grid-cols-2 items-end">
           <div>
-            <label className="mb-1 block text-xs font-bold">Founder Photograph URL</label>
+            <label className="mb-1 block text-xs font-bold">
+              Founder Photograph URL (auto-filled after upload)
+            </label>
             <input
               type="url"
               value={photoUrl}
               onChange={(e) => setPhotoUrl(e.target.value)}
-              placeholder="Upload image or paste HTTPS URL"
+              placeholder="Click Upload Founder Photo or paste direct image URL"
               className="w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm"
             />
           </div>
-          <div>
+          <div className="flex items-center gap-3">
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#092B50] bg-[#F7FAFF] px-4 py-2.5 text-xs font-bold text-[#092B50] hover:bg-[#092B50] hover:text-[#F5BD36]">
               {uploadingPhoto ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -342,7 +344,7 @@ export function FounderAdminTab() {
               <span>{uploadingPhoto ? "Uploading..." : "Upload Founder Photo"}</span>
               <input
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
                 onChange={handlePhotoUpload}
                 className="hidden"
               />

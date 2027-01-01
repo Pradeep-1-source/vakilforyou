@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { HeroSection } from "@/components/home/HeroSection";
+import { ConsultExpertSection } from "@/components/home/ConsultExpertSection";
 import { HomepageUpgradeSections } from "@/components/home/HomepageUpgradeSections";
 import { getPublicHomeData } from "@/lib/data/public";
 import {
@@ -44,6 +45,9 @@ export default async function HomePage() {
           services={homeData.services}
           categories={homeData.categories}
         />
+
+        {/* Consult an Expert */}
+        <ConsultExpertSection />
 
         {/* 3 to 18. Upgrade Sections */}
         <HomepageUpgradeSections

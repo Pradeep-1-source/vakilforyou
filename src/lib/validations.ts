@@ -216,6 +216,26 @@ export const websiteSettingsSchema = z.object({
     }),
   footer_text: z.string().trim().min(5).max(600),
   default_consultation_fee: z.coerce.number().int().min(0).max(500000),
+  site_stats: z
+    .object({
+      show_live_activity: z.boolean().default(true),
+      lawyers_online_count: z.string().trim().max(40).default("4,787"),
+      lawyers_online_label: z.string().trim().max(80).default("Lawyers Online Now"),
+      active_calls_count: z.string().trim().max(40).default("339"),
+      active_calls_label: z.string().trim().max(80).default("Active Calls"),
+      active_chats_count: z.string().trim().max(40).default("488"),
+      active_chats_label: z.string().trim().max(80).default("Active Chats"),
+      show_trust_stats: z.boolean().default(true),
+      rating_value: z.string().trim().max(40).default("4.3"),
+      rating_label: z.string().trim().max(80).default("Based on 500 Reviews"),
+      experienced_lawyers_value: z.string().trim().max(40).default("18K+"),
+      experienced_lawyers_label: z.string().trim().max(80).default("Experienced Lawyers"),
+      satisfied_clients_value: z.string().trim().max(40).default("1M+"),
+      satisfied_clients_label: z.string().trim().max(80).default("Satisfied Clients"),
+      years_experience_value: z.string().trim().max(40).default("20+ Years"),
+      years_experience_label: z.string().trim().max(80).default("Experience"),
+    })
+    .optional(),
 });
 
 export function slugify(input: string): string {

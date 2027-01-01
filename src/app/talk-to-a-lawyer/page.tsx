@@ -52,6 +52,8 @@ export default async function TalkToLawyerPage(props: {
           initialCategory={initialCategory}
           verifiedProfessionalsCount={verifiedProfessionalsCount}
           testimonials={homeData.testimonials}
+          siteStats={settings.site_stats ?? undefined}
+          whatsappNumber={settings.whatsapp_number || settings.contact_phone || "8122570684"}
           prefillUser={{
             fullName: auth.profile?.full_name ?? undefined,
             phone: auth.profile?.phone ?? undefined,

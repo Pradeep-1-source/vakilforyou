@@ -1,17 +1,27 @@
 import { createSupabasePublicClient } from "@/lib/supabase/server";
 import { getWebsiteSettings } from "@/lib/data/public";
-import type {
-  AppointmentSlot,
-  AssociateProfile,
-  DisclaimerRecord,
-  ExtendedWebsiteSettings,
-  FounderProfile,
-  ImportantLinkItem,
-  LegalResource,
+import {
+  DEFAULT_SITE_STATS,
+  type AppointmentSlot,
+  type AssociateProfile,
+  type DisclaimerRecord,
+  type ExtendedWebsiteSettings,
+  type FounderProfile,
+  type ImportantLinkItem,
+  type LegalResource,
+  type SiteStatsConfig,
 } from "@/types/upgrade";
 
 export async function getExtendedWebsiteSettings(): Promise<ExtendedWebsiteSettings> {
   const base = await getWebsiteSettings();
+  const socialLinksRaw = (base.social_links || {}) as Record<string, unknown>;
+  const fallbackStats =
+    socialLinksRaw.__site_stats && typeof socialLinksRaw.__site_stats === "object"
+      ? (socialLinksRaw.__site_stats as Partial<SiteStatsConfig>)
+      : null;
+  const directStats = (base as unknown as { site_stats?: Partial<SiteStatsConfig> | null })
+    .site_stats;
+
   return {
     ...base,
     contact_phone: base.contact_phone || "8122570684",
@@ -19,6 +29,11 @@ export async function getExtendedWebsiteSettings(): Promise<ExtendedWebsiteSetti
     office_address:
       base.office_address ||
       "9C Nelson Square, Nelson Manickam Road, Aminjikarai, Chennai, Near Sangeetha Hotel",
+    site_stats: {
+      ...DEFAULT_SITE_STATS,
+      ...(fallbackStats || {}),
+      ...(directStats || {}),
+    },
   };
 }
 

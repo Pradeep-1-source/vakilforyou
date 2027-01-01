@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
-import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { PageBanner } from "@/components/layout/PageBanner";
+import { WhatsAppButton } from "@/components/ui/WhatsAppLink";
 import { ContactEnquiryForm } from "@/components/home/ContactEnquiryForm";
 import { getPublicHomeData } from "@/lib/data/public";
 import { getExtendedWebsiteSettings } from "@/lib/data/upgrade";
@@ -24,8 +25,6 @@ export default async function ContactUsPage() {
   ]);
 
   const phone = settings.contact_phone?.trim() || "8122570684";
-  const whatsappDigits = (settings.whatsapp_number?.trim() || "8122570684").replace(/\D/g, "");
-  const waHref = `https://wa.me/${whatsappDigits.length === 10 ? `91${whatsappDigits}` : whatsappDigits}`;
 
   return (
     <div className="flex min-h-screen flex-col bg-[#F8F8F8]">
@@ -94,15 +93,11 @@ export default async function ContactUsPage() {
                     <Phone className="h-4 w-4" />
                     Call Now
                   </a>
-                  <a
-                    href={waHref}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 py-3 text-sm font-bold text-white transition hover:bg-[#1ebe5d]"
-                  >
-                    <MessageCircle className="h-4 w-4" />
-                    WhatsApp
-                  </a>
+                  <WhatsAppButton
+                    whatsappNumber={settings.whatsapp_number || phone}
+                    label="WhatsApp"
+                    className="py-3 text-sm"
+                  />
                 </div>
               </div>
 

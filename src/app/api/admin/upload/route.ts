@@ -12,12 +12,24 @@ const ALLOWED_BUCKETS = new Set([
 ]);
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",
+  "image/jpg",
   "image/png",
   "image/webp",
   "image/svg+xml",
   "application/pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+]);
+
+const ALLOWED_EXTENSIONS = new Set([
+  "jpg",
+  "jpeg",
+  "png",
+  "webp",
+  "svg",
+  "pdf",
+  "doc",
+  "docx",
 ]);
 
 export async function POST(request: Request) {
@@ -37,11 +49,18 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "No image file provided." }, { status: 400 });
     }
 
-    if (!ALLOWED_MIME_TYPES.has(file.type)) {
+    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const baseMime = (file.type || "").split(";")[0].trim().toLowerCase();
+    const mimeOk = baseMime ? ALLOWED_MIME_TYPES.has(baseMime) : ALLOWED_EXTENSIONS.has(ext);
+    if (!mimeOk && !ALLOWED_EXTENSIONS.has(ext)) {
       return NextResponse.json(
         { error: "Only JPG, PNG, WebP, SVG, PDF, DOC, or DOCX files are allowed." },
         { status: 400 }
       );
+    }
+
+    if (file.size === 0) {
+      return NextResponse.json({ error: "File cannot be empty." }, { status: 400 });
     }
 
     if (file.size > 20 * 1024 * 1024) {
@@ -51,14 +70,17 @@ export async function POST(request: Request) {
       );
     }
 
-    const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
+    const resolvedContentType =
+      baseMime === "image/jpg"
+        ? "image/jpeg"
+        : baseMime || (ext === "pdf" ? "application/pdf" : "image/jpeg");
     const filePath = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
     const arrayBuffer = await file.arrayBuffer();
 
     const { error: uploadError } = await ctx.adminClient.storage
       .from(bucket)
       .upload(filePath, arrayBuffer, {
-        contentType: file.type,
+        contentType: resolvedContentType,
         upsert: false,
       });
 

@@ -1,5 +1,43 @@
 import type { Enquiry, WebsiteSettings } from "@/types/database";
 
+export interface SiteStatsConfig {
+  show_live_activity: boolean;
+  lawyers_online_count: string;
+  lawyers_online_label: string;
+  active_calls_count: string;
+  active_calls_label: string;
+  active_chats_count: string;
+  active_chats_label: string;
+  show_trust_stats: boolean;
+  rating_value: string;
+  rating_label: string;
+  experienced_lawyers_value: string;
+  experienced_lawyers_label: string;
+  satisfied_clients_value: string;
+  satisfied_clients_label: string;
+  years_experience_value: string;
+  years_experience_label: string;
+}
+
+export const DEFAULT_SITE_STATS: SiteStatsConfig = {
+  show_live_activity: true,
+  lawyers_online_count: "4,787",
+  lawyers_online_label: "Lawyers Online Now",
+  active_calls_count: "339",
+  active_calls_label: "Active Calls",
+  active_chats_count: "488",
+  active_chats_label: "Active Chats",
+  show_trust_stats: true,
+  rating_value: "4.3",
+  rating_label: "Based on 500 Reviews",
+  experienced_lawyers_value: "18K+",
+  experienced_lawyers_label: "Experienced Lawyers",
+  satisfied_clients_value: "1M+",
+  satisfied_clients_label: "Satisfied Clients",
+  years_experience_value: "20+ Years",
+  years_experience_label: "Experience",
+};
+
 export interface ExtendedWebsiteSettings extends WebsiteSettings {
   mission_text?: string | null;
   vision_text?: string | null;
@@ -8,6 +46,7 @@ export interface ExtendedWebsiteSettings extends WebsiteSettings {
   free_legal_aid_eligibility?: string | null;
   legal_notice_aid_note?: string | null;
   map_embed_url?: string | null;
+  site_stats?: SiteStatsConfig | null;
 }
 
 export interface ExtendedEnquiry extends Enquiry {

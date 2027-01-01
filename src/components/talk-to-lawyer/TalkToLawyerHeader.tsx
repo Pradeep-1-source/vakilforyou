@@ -2,20 +2,27 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Globe2, Menu, User, X } from "lucide-react";
+import { ChevronDown, Globe2, Menu, Phone, User, X } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
+import { WhatsAppButton } from "@/components/ui/WhatsAppLink";
 import {
   SUPPORTED_LANGUAGES,
   useLanguage,
 } from "@/components/providers/LanguageProvider";
 import type { LanguageCode } from "@/lib/i18n/translations";
 import type { WebsiteSettings } from "@/types/database";
-import { TALK_TO_LAWYER_CATEGORIES } from "@/lib/talk-to-lawyer-constants";
 
 interface TalkToLawyerHeaderProps {
   settings: WebsiteSettings;
   isLoggedIn?: boolean;
 }
+
+const EXPERT_LINKS = [
+  { label: "Talk to a Lawyer", href: "/talk-to-a-lawyer" },
+  { label: "Talk to a Chartered Accountant", href: "/consult-expert/chartered-accountant" },
+  { label: "Talk to a Trademark Lawyer", href: "/consult-expert/trademark-lawyer" },
+  { label: "Talk to a Company Secretary", href: "/consult-expert/company-secretary" },
+];
 
 export function TalkToLawyerHeader({
   settings,
@@ -24,6 +31,10 @@ export function TalkToLawyerHeader({
   const { language, setLanguage, t } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loginOpen, setLoginOpen] = useState(false);
+  const [expertOpen, setExpertOpen] = useState(false);
+  const [legalOpen, setLegalOpen] = useState(false);
+
+  const phone = settings.contact_phone?.trim() || "8122570684";
 
   const loginRoleOptions = [
     { label: t.nav.loginAsClient, href: "/login?role=client" },
@@ -32,80 +43,108 @@ export function TalkToLawyerHeader({
     { label: t.nav.loginAsLawStudent, href: "/login?role=law_student" },
   ];
 
+  const legalLinks = [
+    { label: "Legal Services", href: "/services" },
+    { label: "Our Associates", href: "/associates" },
+    { label: "Free Legal Aid", href: "/free-legal-aid" },
+    { label: "Important Links", href: "/important-links" },
+    { label: "About Us", href: "/about" },
+    { label: "Contact", href: "/contact" },
+    { label: "Privacy Policy", href: "/privacy-policy" },
+  ];
+
   return (
-    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/95 shadow-sm backdrop-blur-md">
-      <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        {/* Left: VAKIL FOR YOU Logo */}
+    <header className="sticky top-0 z-50 border-b border-neutral-200 bg-white/98 shadow-xs backdrop-blur-md">
+      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-2 px-3 sm:px-5 lg:px-6">
         <BrandLogo
           logoUrl={settings.logo_url}
           brandName={settings.brand_name}
           tagline={settings.tagline}
-          size="md"
+          size="sm"
           variant="light"
         />
 
-        {/* Right: Desktop Navigation */}
-        <div className="hidden items-center gap-6 lg:flex">
-          <nav
-            aria-label="Talk to a Lawyer navigation"
-            className="flex items-center gap-5 text-sm font-semibold text-[#092B50]"
+        {/* Desktop Compact Nav */}
+        <div className="hidden items-center gap-3.5 lg:flex">
+          {/* Consult an Expert */}
+          <div
+            className="relative"
+            onMouseEnter={() => setExpertOpen(true)}
+            onMouseLeave={() => setExpertOpen(false)}
           >
-            <Link href="/" className="transition-colors hover:text-[#d9a01c]">
-              Home
-            </Link>
-            <Link href="/about" className="transition-colors hover:text-[#d9a01c]">
-              About Us
-            </Link>
-
-            {/* Legal Services Dropdown */}
-            <div className="group relative">
-              <button
-                type="button"
-                className="inline-flex items-center gap-1 py-2 transition-colors hover:text-[#d9a01c]"
-              >
-                Legal Services
-                <ChevronDown className="h-4 w-4" />
-              </button>
-              <div className="invisible absolute left-0 top-full z-50 w-64 rounded-2xl border border-neutral-200 bg-white p-2 opacity-0 shadow-xl transition-all group-hover:visible group-hover:opacity-100">
-                <div className="max-h-72 overflow-y-auto">
-                  {TALK_TO_LAWYER_CATEGORIES.map((cat) => (
-                    <a
-                      key={cat}
-                      href="#consultation-categories"
-                      className="block rounded-xl px-3 py-2 text-xs font-semibold text-[#092B50] transition hover:bg-[#F7FAFF] hover:text-[#d9a01c]"
-                    >
-                      {cat}
-                    </a>
-                  ))}
-                </div>
-                <div className="mt-1 border-t border-neutral-100 pt-1">
+            <button
+              type="button"
+              onClick={() => setExpertOpen((v) => !v)}
+              className="inline-flex items-center gap-1 py-1.5 text-xs font-bold text-[#082D4A] hover:text-[#20A45A]"
+            >
+              <span>Consult an Expert</span>
+              <ChevronDown className="h-3.5 w-3.5" />
+            </button>
+            {expertOpen && (
+              <div className="absolute left-0 top-full z-50 w-60 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
+                {EXPERT_LINKS.map((item) => (
                   <Link
-                    href="/services"
-                    className="block rounded-xl px-3 py-2 text-xs font-bold text-[#092B50] hover:bg-[#FFFDF5]"
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setExpertOpen(false)}
+                    className="block rounded-lg px-3 py-2 text-xs font-semibold text-[#082D4A] hover:bg-[#F5F8FB] hover:text-[#20A45A]"
                   >
-                    Browse All Legal Services →
+                    {item.label}
                   </Link>
-                </div>
+                ))}
               </div>
-            </div>
+            )}
+          </div>
 
-            <Link
-              href="/associates"
-              className="transition-colors hover:text-[#d9a01c]"
+          {/* Legal */}
+          <div
+            className="relative"
+            onMouseEnter={() => setLegalOpen(true)}
+            onMouseLeave={() => setLegalOpen(false)}
+          >
+            <button
+              type="button"
+              onClick={() => setLegalOpen((v) => !v)}
+              className="inline-flex items-center gap-1 py-1.5 text-xs font-bold text-[#082D4A] hover:text-[#20A45A]"
             >
-              Our Associates
-            </Link>
-            <Link
-              href="/contact"
-              className="transition-colors hover:text-[#d9a01c]"
-            >
-              Contact
-            </Link>
-          </nav>
+              <span>{t.nav.legalSection}</span>
+              <ChevronDown className="h-3.5 w-3.5" />
+            </button>
+            {legalOpen && (
+              <div className="absolute left-0 top-full z-50 w-52 rounded-xl border border-neutral-200 bg-white p-1.5 shadow-xl">
+                {legalLinks.map((item) => (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setLegalOpen(false)}
+                    className="block rounded-lg px-3 py-2 text-xs font-semibold text-[#082D4A] hover:bg-[#F5F8FB] hover:text-[#20A45A]"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
 
-          {/* Language Selection */}
-          <div className="flex items-center gap-2 border-l border-neutral-200 pl-4">
-            <Globe2 className="h-4 w-4 text-[#092B50]" />
+          {/* Call Now (NO phone number shown) */}
+          <a
+            href={`tel:${phone}`}
+            className="inline-flex items-center gap-1 rounded-lg border border-[#082D4A]/25 px-2.5 py-1 text-xs font-bold text-[#082D4A] hover:border-[#082D4A]"
+          >
+            <Phone className="h-3 w-3" />
+            <span>{t.nav.callNow}</span>
+          </a>
+
+          {/* WhatsApp */}
+          <WhatsAppButton
+            whatsappNumber={settings.whatsapp_number || phone}
+            variant="pill"
+            label={t.nav.whatsapp}
+          />
+
+          {/* Language Selector */}
+          <div className="flex items-center gap-1 border-l border-neutral-200 pl-3">
+            <Globe2 className="h-3.5 w-3.5 text-[#082D4A]" />
             <label htmlFor="ttl-lang-select" className="sr-only">
               Language Selection
             </label>
@@ -113,27 +152,21 @@ export function TalkToLawyerHeader({
               id="ttl-lang-select"
               value={language}
               onChange={(e) => setLanguage(e.target.value as LanguageCode)}
-              className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-[#092B50] outline-none focus:border-[#092B50]"
+              className="rounded-md border border-neutral-300 bg-white px-2 py-1 text-xs font-semibold text-[#082D4A] outline-none"
             >
               {SUPPORTED_LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>
-                  {l.nativeName}
+                  {l.code === "en" ? "English" : l.nativeName}
                 </option>
               ))}
             </select>
-            <Link
-              href="/language"
-              className="text-xs font-semibold text-[#092B50] underline underline-offset-2 hover:text-[#d9a01c]"
-            >
-              Languages
-            </Link>
           </div>
 
           {/* Login / My Account */}
           {isLoggedIn ? (
             <Link
               href="/account"
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#092B50] px-4 py-2 text-xs font-bold text-[#092B50] transition hover:bg-[#092B50] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#082D4A] px-3 py-1 text-xs font-bold text-[#082D4A] transition hover:bg-[#082D4A] hover:text-white"
             >
               <User className="h-3.5 w-3.5" />
               {t.nav.myAccount}
@@ -144,19 +177,19 @@ export function TalkToLawyerHeader({
                 type="button"
                 onClick={() => setLoginOpen((v) => !v)}
                 aria-expanded={loginOpen}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#092B50] px-4 py-2 text-xs font-bold text-[#092B50] transition hover:bg-[#092B50] hover:text-white"
+                className="inline-flex items-center gap-1 rounded-lg border border-[#082D4A] px-3 py-1 text-xs font-bold text-[#082D4A] transition hover:bg-[#082D4A] hover:text-white"
               >
                 {t.nav.login}
                 <ChevronDown className="h-3.5 w-3.5" />
               </button>
               {loginOpen && (
-                <div className="absolute right-0 top-full z-50 mt-2 w-56 rounded-2xl border border-neutral-200 bg-white p-2 shadow-xl">
+                <div className="absolute right-0 top-full z-50 mt-1.5 w-56 rounded-2xl border border-neutral-200 bg-white p-2 shadow-xl">
                   {loginRoleOptions.map((item) => (
                     <Link
                       key={item.href}
                       href={item.href}
                       onClick={() => setLoginOpen(false)}
-                      className="block rounded-xl px-3 py-2 text-xs font-semibold text-[#092B50] transition hover:bg-[#F7FAFF] hover:text-[#d9a01c]"
+                      className="block rounded-xl px-3 py-2 text-xs font-semibold text-[#082D4A] transition hover:bg-[#F5F8FB] hover:text-[#20A45A]"
                     >
                       {item.label}
                     </Link>
@@ -165,92 +198,107 @@ export function TalkToLawyerHeader({
               )}
             </div>
           )}
+
+          <Link
+            href="#consultation-form-card"
+            className="rounded-lg bg-[#082D4A] px-3 py-1.5 text-xs font-extrabold text-[#F5BD36] transition hover:bg-[#0B3656]"
+          >
+            Talk to Lawyer
+          </Link>
         </div>
 
-        {/* Hamburger Menu Button */}
-        <button
-          type="button"
-          onClick={() => setMobileOpen((v) => !v)}
-          aria-label="Toggle navigation menu"
-          aria-expanded={mobileOpen}
-          className="inline-flex items-center justify-center rounded-xl border border-neutral-300 p-2.5 text-[#092B50] transition hover:border-[#092B50] lg:hidden"
-        >
-          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        {/* Mobile Right */}
+        <div className="flex items-center gap-2 lg:hidden">
+          <a
+            href={`tel:${phone}`}
+            className="inline-flex items-center gap-1 rounded-md border border-[#082D4A]/25 px-2 py-1 text-[11px] font-bold text-[#082D4A]"
+          >
+            <Phone className="h-3 w-3" />
+            <span>{t.nav.callNow}</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((v) => !v)}
+            aria-label="Toggle navigation menu"
+            aria-expanded={mobileOpen}
+            className="inline-flex items-center justify-center rounded-lg border border-neutral-300 p-1.5 text-[#082D4A]"
+          >
+            {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="border-t border-neutral-200 bg-white px-4 py-5 shadow-lg lg:hidden">
-          <nav className="flex flex-col space-y-2 text-sm font-semibold text-[#092B50]">
-            <Link
-              href="/"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-xl px-3 py-2.5 hover:bg-[#F7FAFF]"
+        <div className="max-h-[82vh] overflow-y-auto border-t border-neutral-200 bg-white px-4 py-4 shadow-lg lg:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-100 pb-3">
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as LanguageCode)}
+              aria-label="Language Selection"
+              className="rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-semibold text-[#082D4A]"
             >
-              Home
-            </Link>
-            <Link
-              href="/about"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-xl px-3 py-2.5 hover:bg-[#F7FAFF]"
-            >
-              About Us
-            </Link>
-            <Link
-              href="/services"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-xl px-3 py-2.5 hover:bg-[#F7FAFF]"
-            >
-              Legal Services
-            </Link>
-            <Link
-              href="/associates"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-xl px-3 py-2.5 hover:bg-[#F7FAFF]"
-            >
-              Our Associates
-            </Link>
-            <Link
-              href="/contact"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-xl px-3 py-2.5 hover:bg-[#F7FAFF]"
-            >
-              Contact
-            </Link>
-            <Link
-              href="/language"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-xl px-3 py-2.5 hover:bg-[#F7FAFF]"
-            >
-              Language Selection
-            </Link>
-            {isLoggedIn ? (
+              {SUPPORTED_LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.code === "en" ? "English" : l.nativeName}
+                </option>
+              ))}
+            </select>
+            <WhatsAppButton
+              whatsappNumber={settings.whatsapp_number || phone}
+              variant="pill"
+              label={t.nav.whatsapp}
+            />
+          </div>
+
+          <div className="mt-3 space-y-1">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#20A45A]">
+              Consult an Expert
+            </p>
+            {EXPERT_LINKS.map((item) => (
               <Link
-                href="/account"
+                key={item.href}
+                href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="rounded-xl bg-[#092B50] px-4 py-3 text-center text-white"
+                className="block rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#082D4A] hover:bg-[#F5F8FB]"
               >
-                {t.nav.myAccount}
+                {item.label}
               </Link>
-            ) : (
-              <div className="space-y-1.5 rounded-xl border border-neutral-200 bg-[#F7FAFF] p-3">
-                <p className="text-xs font-bold uppercase tracking-wider text-[#092B50]">
-                  {t.nav.login}
-                </p>
-                {loginRoleOptions.map((item) => (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileOpen(false)}
-                    className="block rounded-lg bg-white px-3 py-2 text-xs font-semibold text-[#092B50] shadow-xs hover:text-[#d9a01c]"
-                  >
-                    {item.label}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </nav>
+            ))}
+          </div>
+
+          <div className="mt-3 border-t border-neutral-100 pt-3">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#20A45A]">
+              {t.nav.legalSection}
+            </p>
+            <div className="mt-1 grid grid-cols-2 gap-1">
+              {legalLinks.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-[#082D4A] hover:bg-[#F5F8FB]"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {!isLoggedIn && (
+            <div className="mt-3 border-t border-neutral-100 pt-3 grid grid-cols-2 gap-1.5">
+              {loginRoleOptions.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg bg-[#F5F8FB] px-3 py-2 text-xs font-semibold text-[#082D4A]"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
       )}
     </header>

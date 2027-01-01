@@ -29,6 +29,7 @@ import {
   Users,
 } from "lucide-react";
 import { useToast } from "@/components/ui/ToastProvider";
+import { WhatsAppButton } from "@/components/ui/WhatsAppLink";
 import { FaqAccordion } from "@/components/home/FaqAccordion";
 import { PrivateFileUploader } from "@/components/forms/PrivateFileUploader";
 import { VoiceMessageInput } from "@/components/forms/VoiceMessageInput";
@@ -40,6 +41,7 @@ import {
   type TalkToLawyerCategory,
 } from "@/lib/talk-to-lawyer-constants";
 import type { FAQ, Testimonial } from "@/types/database";
+import { DEFAULT_SITE_STATS, type SiteStatsConfig } from "@/types/upgrade";
 
 declare global {
   interface Window {
@@ -58,6 +60,8 @@ interface TalkToLawyerLandingProps {
   initialCategory?: TalkToLawyerCategory;
   verifiedProfessionalsCount?: number;
   testimonials?: Testimonial[];
+  siteStats?: SiteStatsConfig;
+  whatsappNumber?: string | null;
   prefillUser?: {
     fullName?: string;
     phone?: string;
@@ -164,9 +168,12 @@ export function TalkToLawyerLanding({
   initialCategory = "Criminal Law",
   verifiedProfessionalsCount = 0,
   testimonials = [],
+  siteStats = DEFAULT_SITE_STATS,
+  whatsappNumber,
   prefillUser,
   contactPhone,
 }: TalkToLawyerLandingProps) {
+  const stats = { ...DEFAULT_SITE_STATS, ...siteStats };
   const router = useRouter();
   const { showToast } = useToast();
   const formCardRef = useRef<HTMLDivElement>(null);
@@ -589,6 +596,113 @@ export function TalkToLawyerLanding({
                   </p>
                 </div>
               </div>
+
+              {/* A. LIVE ACTIVITY INDICATORS (Editable Sample / Configurable Metrics) */}
+              {stats.show_live_activity && (
+                <div className="space-y-2.5 pt-1">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <div className="inline-flex items-center gap-2.5 rounded-full border border-[#E1E8EF] bg-white px-4 py-2 shadow-xs">
+                      <span className="inline-flex h-2.5 w-2.5 rounded-full bg-[#20A45A] ring-4 ring-[#20A45A]/20" />
+                      <span className="text-xs font-extrabold text-[#082D4A]">
+                        {stats.lawyers_online_count}
+                      </span>
+                      <span className="text-xs font-medium text-[#233547]">
+                        {stats.lawyers_online_label}
+                      </span>
+                    </div>
+
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[#E1E8EF] bg-white px-4 py-2 shadow-xs">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#20A45A] text-white">
+                        <Phone className="h-3 w-3" />
+                      </span>
+                      <span className="text-xs font-extrabold text-[#082D4A]">
+                        {stats.active_calls_count}
+                      </span>
+                      <span className="text-xs font-medium text-[#233547]">
+                        {stats.active_calls_label}
+                      </span>
+                    </div>
+
+                    <div className="inline-flex items-center gap-2 rounded-full border border-[#E1E8EF] bg-white px-4 py-2 shadow-xs">
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#082D4A] text-white">
+                        <MessageCircle className="h-3 w-3" />
+                      </span>
+                      <span className="text-xs font-extrabold text-[#082D4A]">
+                        {stats.active_chats_count}
+                      </span>
+                      <span className="text-xs font-medium text-[#233547]">
+                        {stats.active_chats_label}
+                      </span>
+                    </div>
+                  </div>
+                  <p className="text-[11px] text-neutral-500">
+                    Indicative platform activity metrics (configurable from Admin Dashboard).
+                  </p>
+                </div>
+              )}
+
+              {/* B. TRUST & EXPERIENCE STATISTICS (Editable 2x2 Grid Card) */}
+              {stats.show_trust_stats && (
+                <div className="rounded-2xl border border-[#E1E8EF] bg-white p-5 shadow-xs">
+                  <div className="grid grid-cols-2 gap-4 sm:gap-5">
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-[#F5BD36]">
+                        <Star className="h-5 w-5 fill-[#F5BD36]" />
+                      </span>
+                      <div>
+                        <p className="text-lg font-extrabold leading-tight text-[#082D4A]">
+                          {stats.rating_value}
+                        </p>
+                        <p className="text-xs text-[#233547]">
+                          {stats.rating_label}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-50 text-[#082D4A]">
+                        <Scale className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <p className="text-lg font-extrabold leading-tight text-[#082D4A]">
+                          {stats.experienced_lawyers_value}
+                        </p>
+                        <p className="text-xs text-[#233547]">
+                          {stats.experienced_lawyers_label}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#F5F8FB] text-[#082D4A]">
+                        <Users className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <p className="text-lg font-extrabold leading-tight text-[#082D4A]">
+                          {stats.satisfied_clients_value}
+                        </p>
+                        <p className="text-xs text-[#233547]">
+                          {stats.satisfied_clients_label}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-start gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-[#20A45A]">
+                        <CalendarCheck className="h-5 w-5" />
+                      </span>
+                      <div>
+                        <p className="text-lg font-extrabold leading-tight text-[#082D4A]">
+                          {stats.years_experience_value}
+                        </p>
+                        <p className="text-xs text-[#233547]">
+                          {stats.years_experience_label}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
 
               {/* Genuine Verified Reviews Card ONLY if verified DB testimonials exist */}
               {testimonials.length > 0 && (
@@ -1262,8 +1376,13 @@ export function TalkToLawyerLanding({
                 className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3.5 text-sm font-bold text-white transition hover:border-[#20A45A]"
               >
                 <Phone className="h-4 w-4" />
-                {contactPhone}
+                Call Now
               </a>
+              <WhatsAppButton
+                whatsappNumber={whatsappNumber || contactPhone}
+                label="WhatsApp"
+                className="px-5 py-3.5 text-sm"
+              />
             </div>
           </div>
         </div>
